@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Laporan Gangguan Transmisi - ULTG Singkawang</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #00a8e8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .line-box {
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+
+    .line-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .line-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .gi-subcard {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .gi-subcard h4 {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { opacity: 0.92; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 0.78rem; }
+    .btn-outline { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+
+    .preview-sticky {
+      position: sticky;
+      top: 76px;
+    }
+
+    .preview-box {
+      background: #e5ddd5;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .wa-bubble {
+      background: #dcf8c6;
+      color: #111b21;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+      max-height: 62vh;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .support-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.85rem;
+    }
+
+    .support-row select {
+      width: 150px;
+      padding: 5px 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚡ Generator Laporan Gangguan Transmisi</h1>
+    <p>UIP3B Kalimantan • UPT Pontianak • ULTG Singkawang</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-outline" onclick="loadExample()">📋 Muat Contoh</button>
+    <button type="button" class="btn btn-outline" onclick="resetForm()">🔄 Reset</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KOLOM KIRI: FORM INPUT -->
+  <div>
+    <!-- 1. INFORMASI UMUM & WAKTU -->
+    <div class="card">
+      <div class="card-title">1. Header & Waktu Kejadian</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Status Laporan / Judul</label>
+          <select id="reportStatus" onchange="updateAll()">
+            <option value="AR SUKSES">LAPORAN GANGGUAN TRANSMISI AR SUKSES</option>
+            <option value="AR GAGAL">LAPORAN GANGGUAN TRANSMISI AR GAGAL</option>
+            <option value="TRIP">LAPORAN GANGGUAN TRANSMISI (TRIP)</option>
+            <option value="UPDATE">UPDATE LAPORAN GANGGUAN TRANSMISI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Unit Pelaksana (ULTG)</label>
+          <input type="text" id="ultgName" value="ULTG Singkawang" oninput="updateAll()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Tanggal Gangguan</label>
+          <input type="date" id="faultDate" onchange="updateAll()" />
+        </div>
+        <div class="form-group">
+          <label>Jam Gangguan (WIB)</label>
+          <input type="time" id="faultTime" value="15:03" oninput="updateAll()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Kepada (Yth.)</label>
+          <textarea id="recipients" oninput="updateAll()">EVP Transmisi Kalsulmapana, VP Proteksi Kalsulmapana, VP Dal Ophar GI Kalsulmapana, VP Kons & Har Transmisi Kalsulmapana</textarea>
+        </div>
+        <div class="form-group">
+          <label>Tembusan</label>
+          <textarea id="ccList" oninput="updateAll()">Yth. GM UIP3B KALIMANTAN, SRM TRANSMISI UIP3B KALIMANTAN</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. DATA PENGHANTAR & INDIKASI RELAY -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Penghantar & Indikasi Relay (Multi-Line)</span>
+        <button type="button" class="btn btn-primary" onclick="addLine()">+ Tambah Line</button>
+      </div>
+      <div id="linesContainer"></div>
+    </div>
+
+    <!-- 3. CUACA, PENYEBAB & PENORMALAN -->
+    <div class="card">
+      <div class="card-title">3. Cuaca, Analisa Penyebab & Penormalan</div>
+
+      <div class="form-group">
+        <label>Cuaca di Lokasi Gangguan (satu baris per lokasi)</label>
+        <textarea id="weatherInfo" oninput="updateAll()">Cuaca di GI Bengkayang hujan
+Cuaca di GI Singkawang mendung</textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Sifat & Dugaan Penyebab</label>
+          <select id="causePreset" onchange="applyCausePreset()">
+            <option value="petir">Petir (Low Impedance)</option>
+            <option value="pohon">Pohon / Vegetasi (High Impedance)</option>
+            <option value="layang">Layang-layang / Benda Asing</option>
+            <option value="isolator">Flashover Isolator / Komponen</option>
+            <option value="investigasi">Masih Dalam Investigasi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Perkiraan Titik Gangguan (km & Tower)</label>
+          <input type="text" id="faultPoint" placeholder="cth: 54.15 km dari GI Singkawang (sekitar T.160)" oninput="updateAll()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Data Petir Vaisala (Kosongkan jika tidak ada)</label>
+          <input type="text" id="vaisalaInfo" placeholder="cth: sekitar T.160 dengan magnitude -56kA" oninput="updateAll()" />
+        </div>
+        <div class="form-group">
+          <label>Dampak Gangguan</label>
+          <input type="text" id="impactInfo" value="-" oninput="updateAll()" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Uraian Penyebab Gangguan (Otomatis / Bisa Diedit Manual)</label>
+        <textarea id="causeText" rows="4" oninput="updateAll()"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Jam Release / Penormalan</label>
+        <textarea id="normalInfo" rows="2" oninput="updateAll()">PMT sisi Singkawang dan Bengkayang berhasil AR Sukses</textarea>
+      </div>
+    </div>
+
+    <!-- 4. TINDAK LANJUT & DATA PENDUKUNG -->
+    <div class="card">
+      <div class="card-title">4. Tindak Lanjut & Data Pendukung</div>
+      <div class="form-group">
+        <label>Tindak Lanjut (satu poin per baris)</label>
+        <textarea id="followUpText" rows="3" oninput="updateAll()">Investigasi penyebab gangguan
+Mendownload rekaman gangguan (Relay, LDS, TWS)
+Melakukan penelusuran lokasi gangguan</textarea>
+      </div>
+
+      <label style="margin-top: 10px;">Status Data Pendukung:</label>
+      <div class="support-row">
+        <span>Data rekaman Relay</span>
+        <select id="supRelay" onchange="updateAll()">
+          <option value="✅">✅ Sudah Ada</option>
+          <option value="⏳">⏳ Proses</option>
+          <option value="❌">❌ Tidak Ada</option>
+        </select>
+      </div>
+      <div class="support-row">
+        <span>Data rekaman TWS</span>
+        <select id="supTws" onchange="updateAll()">
+          <option value="✅">✅ Sudah Ada</option>
+          <option value="⏳">⏳ Proses</option>
+          <option value="❌">❌ Tidak Ada</option>
+        </select>
+      </div>
+      <div class="support-row">
+        <span>Data rekaman LDS</span>
+        <select id="supLds" onchange="updateAll()">
+          <option value="✅">✅ Sudah Ada</option>
+          <option value="⏳">⏳ Proses</option>
+          <option value="❌">❌ Tidak Ada</option>
+        </select>
+      </div>
+      <div class="support-row" style="border-bottom:none;">
+        <span>Penelusuran perkiraan lokasi gangguan</span>
+        <select id="supPatrol" onchange="updateAll()">
+          <option value="⏳">⏳ Proses</option>
+          <option value="✅">✅ Selesai</option>
+          <option value="❌">❌ Belum</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOLOM KANAN: LIVE PREVIEW WHATSAPP -->
+  <div class="preview-sticky">
+    <div class="card">
+      <div class="card-title">
+        <span>📱 Pratinjau Pesan WhatsApp</span>
+        <span style="font-size:0.75rem; color:var(--muted); font-weight:500;">Update Otomatis</span>
+      </div>
+      <div class="preview-box">
+        <div class="wa-bubble" id="previewOutput"></div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-success" onclick="copyReport()">📋 Salin Laporan</button>
+        <button type="button" class="btn btn-primary" onclick="shareWhatsApp()">🚀 Kirim ke WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Laporan berhasil disalin ke clipboard!</div>
+
+<script>
+  const PRESET_LINES = [
+    { name: "Singkawang - Bengkayang 1", giA: "GI Singkawang", giB: "GI Bengkayang", km: 69.3 },
+    { name: "Singkawang - Bengkayang 2", giA: "GI Singkawang", giB: "GI Bengkayang", km: 69.3 },
+    { name: "Singkawang - Sambas 1", giA: "GI Singkawang", giB: "GI Sambas", km: 64.5 },
+    { name: "Singkawang - Sambas 2", giA: "GI Singkawang", giB: "GI Sambas", km: 64.5 },
+    { name: "Singkawang - Senggiring 1", giA: "GI Singkawang", giB: "GI Senggiring", km: 72.0 },
+    { name: "Singkawang - Senggiring 2", giA: "GI Singkawang", giB: "GI Senggiring", km: 72.0 },
+    { name: "Bengkayang - Mambong 1", giA: "GI Bengkayang", giB: "GI Mambong", km: 52.8 },
+    { name: "Bengkayang - Mambong 2", giA: "GI Bengkayang", giB: "GI Mambong", km: 52.8 },
+    { name: "Custom (Ketik Manual)", giA: "GI Sisi A", giB: "GI Sisi B", km: 0 }
+  ];
+
+  const SINGLE_PHASES = ["RN", "SN", "TN"];
+
+  let lines = [];
+
+  function init() {
+    const saved = localStorage.getItem("pln_gangguan_draft_v1");
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        restoreState(data);
+        return;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("faultDate").value = today;
+    addLine("Singkawang - Bengkayang 1");
+    applyCausePreset();
+    updateAll();
+  }
+
+  function getArLogicText(phase, arOutcome) {
+    const isSinglePhase = SINGLE_PHASES.includes(phase);
+    const poleText = isSinglePhase ? "1 fasa" : "3 fasa";
+    if (arOutcome === "sukses") {
+      return `berhasil reclose ${poleText} pada kedua sisi`;
+    } else if (arOutcome === "gagal") {
+      return `reclose ${poleText} gagal (lockout)`;
+    } else {
+      return `trip tanpa AR (lockout)`;
+    }
+  }
+
+  function addLine(presetName = "Singkawang - Bengkayang 1") {
+    const preset = PRESET_LINES.find(p => p.name === presetName) || PRESET_LINES[0];
+    lines.push({
+      id: Date.now() + Math.random(),
+      lineName: preset.name === "Custom (Ketik Manual)" ? "" : preset.name,
+      relayType: "Line Differential",
+      phase: "SN",
+      clearingTime: "60",
+      arOutcome: "sukses",
+      giA: preset.giA,
+      indA: "Diff trip",
+      locA: "",
+      rA: "", sA: "", tA: "", gA: "",
+      giB: preset.giB,
+      indB: "Diff trip",
+      locB: "",
+      rB: "", sB: "", tB: "", gB: ""
+    });
+    renderLines();
+    updateAll();
+  }
+
+  function removeLine(id) {
+    if (lines.length <= 1) {
+      showToast("Minimal harus ada 1 penghantar.");
+      return;
+    }
+    lines = lines.filter(l => l.id !== id);
+    renderLines();
+    updateAll();
+  }
+
+  function handlePresetSelect(id, val) {
+    const line = lines.find(l => l.id === id);
+    if (!line) return;
+    const preset = PRESET_LINES.find(p => p.name === val);
+    if (preset && val !== "Custom (Ketik Manual)") {
+      line.lineName = preset.name;
+      line.giA = preset.giA;
+      line.giB = preset.giB;
+    }
+    renderLines();
+    updateAll();
+  }
+
+  function updateLineField(id, field, value) {
+    const line = lines.find(l => l.id === id);
+    if (!line) return;
+    line[field] = value;
+    if (field === "phase" || field === "arOutcome") {
+      const badgeEl = document.getElementById(`ar-badge-${id}`);
+      if (badgeEl) {
+        badgeEl.textContent = "Otomatis: " + getArLogicText(line.phase, line.arOutcome);
+      }
+    }
+    updateAll();
+  }
+
+  function renderLines() {
+    const container = document.getElementById("linesContainer");
+    container.innerHTML = "";
+
+    lines.forEach((line, idx) => {
+      const presetOptions = PRESET_LINES.map(p =>
+        `<option value="${p.name}" ${p.name === line.lineName ? "selected" : ""}>${p.name}</option>`
+      ).join("");
+
+      const phases = ["RN", "SN", "TN", "RS", "ST", "TR", "RSN", "STN", "TRN", "RST", "RSTN"];
+      const phaseOptions = phases.map(ph =>
+        `<option value="${ph}" ${ph === line.phase ? "selected" : ""}>${ph}</option>`
+      ).join("");
+
+      const card = document.createElement("div");
+      card.className = "line-box";
+      card.innerHTML = `
+        <div class="line-header">
+          <span class="line-badge">Penghantar #${idx + 1}</span>
+          ${lines.length > 1 ? `<button type="button" class="btn btn-danger" onclick="removeLine(${line.id})">Hapus</button>` : ""}
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Pilih Preset Penghantar</label>
+            <select onchange="handlePresetSelect(${line.id}, this.value)">
+              ${presetOptions}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nama Penghantar (Bisa Diedit)</label>
+            <input type="text" value="${escapeHtml(line.lineName)}" placeholder="cth: Singkawang - Bengkayang 1" oninput="updateLineField(${line.id}, 'lineName', this.value)" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Fasa Gangguan</label>
+            <select onchange="updateLineField(${line.id}, 'phase', this.value)">
+              ${phaseOptions}
+            </select>
+            <div class="status-pill" id="ar-badge-${line.id}">Otomatis: ${getArLogicText(line.phase, line.arOutcome)}</div>
+          </div>
+          <div class="form-group">
+            <label>Status Auto Reclose (AR) & Clearing Time</label>
+            <div class="grid-2">
+              <select onchange="updateLineField(${line.id}, 'arOutcome', this.value)">
+                <option value="sukses" ${line.arOutcome === "sukses" ? "selected" : ""}>AR Sukses</option>
+                <option value="gagal" ${line.arOutcome === "gagal" ? "selected" : ""}>AR Gagal</option>
+                <option value="no_ar" ${line.arOutcome === "no_ar" ? "selected" : ""}>Tanpa AR</option>
+              </select>
+              <input type="text" value="${escapeHtml(line.clearingTime)}" placeholder="ms (cth: 60)" oninput="updateLineField(${line.id}, 'clearingTime', this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Sumber Data Rekaman</label>
+          <input type="text" value="${escapeHtml(line.relayType)}" placeholder="cth: Line Differential" oninput="updateLineField(${line.id}, 'relayType', this.value)" />
+        </div>
+
+        <!-- SISI GI A -->
+        <div class="gi-subcard">
+          <h4>📍 Indikasi Sisi 1 (${escapeHtml(line.giA)})</h4>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nama GI Sisi 1</label>
+              <input type="text" value="${escapeHtml(line.giA)}" oninput="updateLineField(${line.id}, 'giA', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>Jenis Trip & Lokasi (km)</label>
+              <div class="grid-2">
+                <input type="text" value="${escapeHtml(line.indA)}" placeholder="Diff trip" oninput="updateLineField(${line.id}, 'indA', this.value)" />
+                <input type="text" value="${escapeHtml(line.locA)}" placeholder="km (44.45)" oninput="updateLineField(${line.id}, 'locA', this.value)" />
+              </div>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div><label>Arus R (A)</label><input type="text" value="${escapeHtml(line.rA)}" placeholder="90" oninput="updateLineField(${line.id}, 'rA', this.value)" /></div>
+            <div><label>Arus S (A)</label><input type="text" value="${escapeHtml(line.sA)}" placeholder="1330" oninput="updateLineField(${line.id}, 'sA', this.value)" /></div>
+            <div><label>Arus T (A)</label><input type="text" value="${escapeHtml(line.tA)}" placeholder="308" oninput="updateLineField(${line.id}, 'tA', this.value)" /></div>
+            <div><label>Arus G (A)</label><input type="text" value="${escapeHtml(line.gA)}" placeholder="991" oninput="updateLineField(${line.id}, 'gA', this.value)" /></div>
+          </div>
+        </div>
+
+        <!-- SISI GI B -->
+        <div class="gi-subcard">
+          <h4>📍 Indikasi Sisi 2 (${escapeHtml(line.giB)})</h4>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nama GI Sisi 2</label>
+              <input type="text" value="${escapeHtml(line.giB)}" oninput="updateLineField(${line.id}, 'giB', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>Jenis Trip & Lokasi (km)</label>
+              <div class="grid-2">
+                <input type="text" value="${escapeHtml(line.indB)}" placeholder="Diff trip" oninput="updateLineField(${line.id}, 'indB', this.value)" />
+                <input type="text" value="${escapeHtml(line.locB)}" placeholder="km (24.89)" oninput="updateLineField(${line.id}, 'locB', this.value)" />
+              </div>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div><label>Arus R (A)</label><input type="text" value="${escapeHtml(line.rB)}" placeholder="105" oninput="updateLineField(${line.id}, 'rB', this.value)" /></div>
+            <div><label>Arus S (A)</label><input type="text" value="${escapeHtml(line.sB)}" placeholder="3132" oninput="updateLineField(${line.id}, 'sB', this.value)" /></div>
+            <div><label>Arus T (A)</label><input type="text" value="${escapeHtml(line.tB)}" placeholder="402" oninput="updateLineField(${line.id}, 'tB', this.value)" /></div>
+            <div><label>Arus G (A)</label><input type="text" value="${escapeHtml(line.gB)}" placeholder="3568" oninput="updateLineField(${line.id}, 'gB', this.value)" /></div>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function applyCausePreset() {
+    const preset = document.getElementById("causePreset").value;
+    const faultPoint = document.getElementById("faultPoint").value.trim();
+    const vaisala = document.getElementById("vaisalaInfo").value.trim();
+
+    let p1 = "";
+    if (preset === "petir") {
+      p1 = "Berdasarkan rekaman relay, gangguan bersifat low impedance, penyebab gangguan diduga akibat petir.";
+    } else if (preset === "pohon") {
+      p1 = "Berdasarkan rekaman relay, gangguan bersifat high impedance, penyebab gangguan diduga akibat sentuhan pohon/vegetasi di sekitar ROW.";
+    } else if (preset === "layang") {
+      p1 = "Berdasarkan analisa rekaman relay dan informasi lapangan, penyebab gangguan diduga akibat benang/layang-layang yang menyentuh konduktor.";
+    } else if (preset === "isolator") {
+      p1 = "Berdasarkan rekaman relay, penyebab gangguan diduga akibat flashover pada isolator/peralatan transmisi.";
+    } else {
+      p1 = "Penyebab pasti gangguan masih dalam tahap investigasi dan penelusuran tim lapangan.";
+    }
+
+    let p2 = "";
+    if (faultPoint) {
+      p2 += `Perkiraan titik gangguan berdasarkan rekaman relay berjarak ${faultPoint}.`;
+    }
+    if (vaisala) {
+      p2 += (p2 ? " " : "") + `Berdasarkan rekaman Vaisala terdapat sambaran petir pada jam terjadi gangguan ${vaisala}.`;
+    }
+
+    document.getElementById("causeText").value = p2 ? `${p1}\n\n${p2}` : p1;
+    updateAll();
+  }
+
+  function formatIndoDate(dateStr) {
+    if (!dateStr) return "-";
+    const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return `${days[dt.getDay()]}, ${d} ${months[m - 1]} ${y}`;
+  }
+
+  function buildReportText() {
+    const recipients = document.getElementById("recipients").value.trim();
+    const reportStatus = document.getElementById("reportStatus").value;
+    const dateFormatted = formatIndoDate(document.getElementById("faultDate").value);
+    const timeFormatted = document.getElementById("faultTime").value || "--:--";
+    const ultg = document.getElementById("ultgName").value.trim();
+
+    const linePins = lines.map(l => `📌 Line ${l.lineName || "-"}`).join("\n");
+
+    // Kronologi ringkas
+    const kronologiLines = lines.map(l => `Line ${l.lineName} fasa ${l.phase}`).join(" dan ");
+    const allGiSet = new Set();
+    lines.forEach(l => {
+      if (l.giA) allGiSet.add(`sisi ${l.giA}`);
+      if (l.giB) allGiSet.add(`sisi ${l.giB}`);
+    });
+    const giListText = Array.from(allGiSet).join(" dan ");
+    const statusAction = reportStatus.includes("SUKSES")
+      ? `dan PMT berhasil AR ${giListText}`
+      : reportStatus.includes("GAGAL")
+      ? `dan PMT mengalami AR Gagal (Lockout) ${giListText}`
+      : `dan PMT trip ${giListText}`;
+
+    const kronologi = `Telah terjadi gangguan transmisi ${kronologiLines} pada pukul ${timeFormatted} WIB ${statusAction}`;
+
+    // Urutan kejadian
+    const relaySource = lines[0]?.relayType || "Line Differential";
+    const urutanBlocks = lines.map(l => {
+      const arDesc = getArLogicText(l.phase, l.arOutcome);
+      return `Line ${l.lineName}\nGangguan terjadi di phase ${l.phase} dengan clearing time selama +/- ${l.clearingTime || "-"} ms dan ${arDesc}.`;
+    }).join("\n\n");
+
+    // Cuaca
+    const weatherLines = document.getElementById("weatherInfo").value
+      .split("\n")
+      .map(w => w.trim())
+      .filter(Boolean)
+      .map(w => `\t- ${w}`)
+      .join("\n");
+
+    // Indikasi per line
+    const indikasiBlocks = lines.map(l => {
+      const locAStr = l.locA ? `, Lokasi ${l.locA} km` : "";
+      const locBStr = l.locB ? `, Lokasi ${l.locB} km` : "";
+      return `INDIKASI GANGGUAN ${l.lineName}
+Indikasi ${l.giA}: 
+- ${l.indA || "Diff trip"} fasa ${l.phase}${locAStr}
+- Arus gangguan : R = ${l.rA || "-"} A, S = ${l.sA || "-"} A, T = ${l.tA || "-"} A, G = ${l.gA || "-"} A
+
+Indikasi ${l.giB} : 
+- ${l.indB || "Diff trip"} fasa ${l.phase}${locBStr}
+- Arus gangguan : R = ${l.rB || "-"} A, S = ${l.sB || "-"} A, T = ${l.tB || "-"} A, G = ${l.gB || "-"} A`;
+    }).join("\n\n");
+
+    const causeText = document.getElementById("causeText").value.trim() || "-";
+    const normalInfo = document.getElementById("normalInfo").value
+      .split("\n")
+      .map(n => n.trim())
+      .filter(Boolean)
+      .map(n => `- ${n}`)
+      .join("\n") || "-";
+
+    const impactInfo = document.getElementById("impactInfo").value.trim() || "-";
+
+    const followUps = document.getElementById("followUpText").value
+      .split("\n")
+      .map(f => f.trim())
+      .filter(Boolean)
+      .map(f => `- ${f}`)
+      .join("\n");
+
+    const supRelay = document.getElementById("supRelay").value;
+    const supTws = document.getElementById("supTws").value;
+    const supLds = document.getElementById("supLds").value;
+    const supPatrol = document.getElementById("supPatrol").value;
+    const ccList = document.getElementById("ccList").value.trim();
+
+    return `Yth. ${recipients}
+ 
+Mohon izin menyampaikan:
+${reportStatus} 
+🕗 ${dateFormatted} / ${timeFormatted} WIB 
+📌 UIP3B KALIMANTAN
+📌 UPT Pontianak
+📌 ${ultg}
+${linePins}
+
+KRONOLOGI GANGGUAN
+${kronologi}
+
+URUTAN KEJADIAN
+- Dari Data Rekaman Relay ${relaySource} : 
+${urutanBlocks}
+
+CUACA DI LOKASI GANGGUAN
+${weatherLines || "-"}
+
+${indikasiBlocks}
+
+
+PENYEBAB GANGGUAN
+${causeText}
+
+JAM RELEASE PENORMALAN
+${normalInfo}
+
+DAMPAK GANGGUAN
+${impactInfo}
+
+TINDAK LANJUT : 
+${followUps}
+
+DATA PENDUKUNG LAPORAN GANGGUAN
+- Data rekaman Relay ${supRelay}
+- Data rekaman TWS ${supTws}
+- Data rekaman LDS ${supLds}
+- Penelusuran perkiraan lokasi gangguan ${supPatrol}
+
+Demikian dilaporkan, mohon maaf atas kejadian ini. Terima kasih 🙏
+
+Tembusan:
+${ccList}`;
+  }
+
+  function updateAll() {
+    const text = buildReportText();
+    document.getElementById("previewOutput").textContent = text;
+    saveState();
+  }
+
+  function saveState() {
+    const state = {
+      reportStatus: document.getElementById("reportStatus").value,
+      ultgName: document.getElementById("ultgName").value,
+      faultDate: document.getElementById("faultDate").value,
+      faultTime: document.getElementById("faultTime").value,
+      recipients: document.getElementById("recipients").value,
+      ccList: document.getElementById("ccList").value,
+      weatherInfo: document.getElementById("weatherInfo").value,
+      causePreset: document.getElementById("causePreset").value,
+      faultPoint: document.getElementById("faultPoint").value,
+      vaisalaInfo: document.getElementById("vaisalaInfo").value,
+      impactInfo: document.getElementById("impactInfo").value,
+      causeText: document.getElementById("causeText").value,
+      normalInfo: document.getElementById("normalInfo").value,
+      followUpText: document.getElementById("followUpText").value,
+      supRelay: document.getElementById("supRelay").value,
+      supTws: document.getElementById("supTws").value,
+      supLds: document.getElementById("supLds").value,
+      supPatrol: document.getElementById("supPatrol").value,
+      lines
+    };
+    localStorage.setItem("pln_gangguan_draft_v1", JSON.stringify(state));
+  }
+
+  function restoreState(s) {
+    document.getElementById("reportStatus").value = s.reportStatus || "AR SUKSES";
+    document.getElementById("ultgName").value = s.ultgName || "ULTG Singkawang";
+    document.getElementById("faultDate").value = s.faultDate || "";
+    document.getElementById("faultTime").value = s.faultTime || "";
+    document.getElementById("recipients").value = s.recipients || "";
+    document.getElementById("ccList").value = s.ccList || "";
+    document.getElementById("weatherInfo").value = s.weatherInfo || "";
+    document.getElementById("causePreset").value = s.causePreset || "petir";
+    document.getElementById("faultPoint").value = s.faultPoint || "";
+    document.getElementById("vaisalaInfo").value = s.vaisalaInfo || "";
+    document.getElementById("impactInfo").value = s.impactInfo || "-";
+    document.getElementById("causeText").value = s.causeText || "";
+    document.getElementById("normalInfo").value = s.normalInfo || "";
+    document.getElementById("followUpText").value = s.followUpText || "";
+    document.getElementById("supRelay").value = s.supRelay || "✅";
+    document.getElementById("supTws").value = s.supTws || "✅";
+    document.getElementById("supLds").value = s.supLds || "✅";
+    document.getElementById("supPatrol").value = s.supPatrol || "⏳";
+    lines = Array.isArray(s.lines) && s.lines.length ? s.lines : [];
+    if (!lines.length) addLine();
+    renderLines();
+    updateAll();
+  }
+
+  function loadExample() {
+    lines = [
+      {
+        id: 1,
+        lineName: "Singkawang - Bengkayang 1",
+        relayType: "Line Differential",
+        phase: "SN",
+        clearingTime: "60",
+        arOutcome: "sukses",
+        giA: "GI Singkawang",
+        indA: "Diff trip",
+        locA: "44.45",
+        rA: "90", sA: "1330", tA: "308", gA: "991",
+        giB: "GI Bengkayang",
+        indB: "Diff trip",
+        locB: "24.89",
+        rB: "105", sB: "3132", tB: "402", gB: "3568"
+      },
+      {
+        id: 2,
+        lineName: "Singkawang - Bengkayang 2",
+        relayType: "Line Differential",
+        phase: "STN",
+        clearingTime: "60",
+        arOutcome: "sukses",
+        giA: "GI Singkawang",
+        indA: "Diff trip",
+        locA: "54.15",
+        rA: "86", sA: "1405", tA: "1798", gA: "1032",
+        giB: "GI Bengkayang",
+        indB: "Diff trip",
+        locB: "15.19",
+        rB: "100", sB: "3591", tB: "5625", gB: "3254"
+      }
+    ];
+
+    document.getElementById("reportStatus").value = "AR SUKSES";
+    document.getElementById("faultDate").value = "2026-11-08";
+    document.getElementById("faultTime").value = "15:03";
+    document.getElementById("weatherInfo").value = "Cuaca di GI Bengkayang hujan\nCuaca di GI Singkawang mendung";
+    document.getElementById("causePreset").value = "petir";
+    document.getElementById("faultPoint").value = "54.15 km dari GI Singkawang";
+    document.getElementById("vaisalaInfo").value = "sekitar T.160 dengan magnitude -56kA";
+    document.getElementById("normalInfo").value = "PMT sisi Singkawang dan Bengkayang berhasil AR Sukses";
+    document.getElementById("impactInfo").value = "-";
+    document.getElementById("supRelay").value = "✅";
+    document.getElementById("supTws").value = "✅";
+    document.getElementById("supLds").value = "✅";
+    document.getElementById("supPatrol").value = "⏳";
+
+    applyCausePreset();
+    renderLines();
+    updateAll();
+    showToast("Contoh data gangguan ganda berhasil dimuat!");
+  }
+
+  function resetForm() {
+    localStorage.removeItem("pln_gangguan_draft_v1");
+    lines = [];
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("faultDate").value = today;
+    document.getElementById("faultPoint").value = "";
+    document.getElementById("vaisalaInfo").value = "";
+    addLine("Singkawang - Bengkayang 1");
+    applyCausePreset();
+    updateAll();
+    showToast("Formulir berhasil di-reset.");
+  }
+
+  function copyReport() {
+    const text = document.getElementById("previewOutput").textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast("✅ Laporan berhasil disalin! Siap ditempel di WhatsApp.");
+    }).catch(() => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("✅ Laporan berhasil disalin!");
+    });
+  }
+
+  function shareWhatsApp() {
+    const text = document.getElementById("previewOutput").textContent;
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  init();
+</script>
+
+</body>
+</html>
