@@ -1,1028 +1,1320 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Laporan Gangguan Transmisi - ULTG Singkawang</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisa Sinkronisasi &amp; Kronologi Waktu Gangguan</title>
   <style>
-    :root {
-      --primary: #0f4c81;
-      --primary-dark: #093256;
-      --accent: #00a8e8;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-    }
-
     * {
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 20px;
+      background-color: #f4f6f9;
+      color: #1e293b;
       line-height: 1.5;
     }
 
-    header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    /* Header */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 4px 0;
+      color: #0f3d5e;
+      font-size: 20px;
+    }
+
+    p.sub {
+      margin: 0;
+      color: #475569;
+      font-size: 13.5px;
+    }
+
+    .save-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #15803d;
+      background-color: #dcfce7;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    /* Legend & Panduan */
+    .legend-card {
+      background-color: #ffffff;
+      border-left: 4px solid #0284c7;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .legend-title {
+      color: #0f3d5e;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px 22px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .legend-item b {
+      color: #0f3d5e;
+    }
+
+    .legend-colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 12.5px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background-color: #ffffff;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    button,
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    button:hover,
+    .file-btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn-add { background-color: #0284c7; color: #ffffff; }
+    .btn-create { background-color: #ea580c; color: #ffffff; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.25); }
+    .btn-copy { background-color: #0d9488; color: #ffffff; }
+    .btn-csv { background-color: #16a34a; color: #ffffff; }
+    .btn-json { background-color: #475569; color: #ffffff; }
+    .btn-png { background-color: #7c3aed; color: #ffffff; }
+    .btn-clear { background-color: #e2e8f0; color: #334155; }
+    .btn-zoom { background-color: #0f3d5e; color: #ffffff; padding: 6px 11px; font-size: 12px; }
+    .btn-zoom-reset { background-color: #e2e8f0; color: #1e293b; padding: 6px 10px; font-size: 12px; }
+    .btn-toggle { background-color: #f1f5f9; color: #0f3d5e; border: 1px solid #cbd5e1; padding: 6px 12px; font-size: 12.5px; }
+    .btn-del { background-color: #ef4444; color: #ffffff; padding: 5px 9px; font-size: 12px; }
+
+    /* Meta Bar */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 20px;
+      background-color: #ffffff;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      font-size: 13px;
+    }
+
+    .ctrl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl input,
+    .grading-bar select {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    /* Tabel */
+    .table-wrap {
+      overflow-x: auto;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th,
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0f3d5e;
+      color: #ffffff;
+      white-space: nowrap;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    td input[type="text"],
+    td input[type="number"],
+    td select {
+      padding: 6px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    .inp-text { width: 112px; }
+    .inp-ket { width: 155px; }
+    .inp-time { width: 106px; font-family: Consolas, monospace; text-align: center; }
+    .inp-ms { width: 66px; font-family: Consolas, monospace; text-align: center; }
+
+    .col-hi {
+      background-color: #fffbeb;
+      font-weight: 700;
+      color: #b45309;
+      font-family: Consolas, monospace;
+    }
+
+    .mono { font-family: Consolas, monospace; }
+    .b-ok { color: #15803d; font-weight: 700; }
+    .b-diff { color: #b91c1c; font-weight: 700; }
+    .b-ref { color: #0369a1; font-weight: 700; }
+
+    /* Area Grafik */
+    .placeholder {
+      background-color: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 32px 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .chart-card {
+      display: none;
+      background-color: #ffffff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .chart-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.8rem;
-      opacity: 0.85;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 20px auto;
-      padding: 0 16px 40px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      border: 1px solid #e2e8f0;
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 0 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .form-group {
       margin-bottom: 12px;
     }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      color: var(--text);
-      background: #fff;
-      transition: border-color 0.15s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.12);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 64px;
-    }
-
-    .line-box {
-      border: 1.5px solid #cbd5e1;
-      border-left: 5px solid var(--primary);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-      background: #f8fafc;
-    }
-
-    .line-header {
+    .grading-bar {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .line-badge {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 20px;
-    }
-
-    .gi-subcard {
-      background: #fff;
+      gap: 10px;
+      background-color: #f8fafc;
+      padding: 9px 12px;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px;
-      margin-top: 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
     }
 
-    .gi-subcard h4 {
-      margin: 0 0 8px;
-      font-size: 0.82rem;
-      color: var(--primary-dark);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
+    .zoom-controls {
+      display: flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      transition: opacity 0.15s, transform 0.05s;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:hover { opacity: 0.92; }
-
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 0.78rem; }
-    .btn-outline { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
-
-    .preview-sticky {
-      position: sticky;
-      top: 76px;
-    }
-
-    .preview-box {
-      background: #e5ddd5;
-      padding: 14px;
-      border-radius: 10px;
+      background-color: #f8fafc;
+      padding: 5px 9px;
+      border-radius: 6px;
       border: 1px solid #cbd5e1;
     }
 
-    .wa-bubble {
-      background: #dcf8c6;
-      color: #111b21;
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-      font-size: 0.85rem;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-      max-height: 62vh;
-      overflow-y: auto;
-      line-height: 1.45;
+    .zoom-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f3d5e;
+      min-width: 44px;
+      text-align: center;
+      font-family: Consolas, monospace;
     }
 
-    .action-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
+    .drag-hint {
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    .status-pill {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 2px 8px;
+    .svg-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
       border-radius: 6px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
-      margin-top: 4px;
+      background-color: #ffffff;
     }
 
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 999;
+    #timelineSvg {
+      display: block;
+      background-color: #ffffff;
+      user-select: none;
+      touch-action: none;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .draggable-box {
+      cursor: grab;
     }
 
-    .support-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      border-bottom: 1px dashed #e2e8f0;
-      font-size: 0.85rem;
-    }
-
-    .support-row select {
-      width: 150px;
-      padding: 5px 8px;
+    .draggable-box:active {
+      cursor: grabbing;
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>⚡ Generator Laporan Gangguan Transmisi</h1>
-    <p>UIP3B Kalimantan • UPT Pontianak • ULTG Singkawang</p>
+  <div class="header-row">
+    <div>
+      <h2>
+        Analisa Ketepatan Waktu &amp; Rekonstruksi Kronologi Proteksi
+        <span class="save-badge" id="saveStatus">Auto-Save Aktif</span>
+      </h2>
+      <p class="sub">Alat bantu koreksi selisih jam relay serta pemetaan urutan kerja proteksi (Pickup, Trip, dan PMT Open).</p>
+    </div>
+    <button type="button" class="btn-toggle" id="btnToggleLegend">Sembunyikan Panduan / Legend</button>
   </div>
-  <div class="header-actions">
-    <button type="button" class="btn btn-outline" onclick="loadExample()">📋 Muat Contoh</button>
-    <button type="button" class="btn btn-outline" onclick="resetForm()">🔄 Reset</button>
-  </div>
-</header>
 
-<div class="container">
-  <!-- KOLOM KIRI: FORM INPUT -->
-  <div>
-    <!-- 1. INFORMASI UMUM & WAKTU -->
-    <div class="card">
-      <div class="card-title">1. Header & Waktu Kejadian</div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Status Laporan / Judul</label>
-          <select id="reportStatus" onchange="updateAll()">
-            <option value="AR SUKSES">LAPORAN GANGGUAN TRANSMISI AR SUKSES</option>
-            <option value="AR GAGAL">LAPORAN GANGGUAN TRANSMISI AR GAGAL</option>
-            <option value="TRIP">LAPORAN GANGGUAN TRANSMISI (TRIP)</option>
-            <option value="UPDATE">UPDATE LAPORAN GANGGUAN TRANSMISI</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Unit Pelaksana (ULTG)</label>
-          <input type="text" id="ultgName" value="ULTG Singkawang" oninput="updateAll()" />
-        </div>
+  <!-- Legend & Panduan Pengisian -->
+  <div class="legend-card" id="legendCard">
+    <div class="legend-title">Panduan Pengisian Data &amp; Keterangan Kolom</div>
+    <div class="legend-grid" id="legendBody">
+      <div class="legend-item">
+        <b>1. Acuan (t = 0):</b> Otomatis memilih kelompok waktu kejadian utama (mayoritas). Pilih tombol bulat pada baris tertentu jika ingin memindahkan titik acuan 0 detik secara manual.
       </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Tanggal Gangguan</label>
-          <input type="date" id="faultDate" onchange="updateAll()" />
-        </div>
-        <div class="form-group">
-          <label>Jam Gangguan (WIB)</label>
-          <input type="time" id="faultTime" value="15:03" oninput="updateAll()" />
-        </div>
+      <div class="legend-item">
+        <b>2. Relay / Bay &amp; Indikasi:</b> Isi nama bay atau perangkat proteksi beserta indikasi kerja yang muncul pada layar atau log event relay.
       </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Kepada (Yth.)</label>
-          <textarea id="recipients" oninput="updateAll()">EVP Transmisi Kalsulmapana, VP Proteksi Kalsulmapana, VP Dal Ophar GI Kalsulmapana, VP Kons & Har Transmisi Kalsulmapana</textarea>
-        </div>
-        <div class="form-group">
-          <label>Tembusan</label>
-          <textarea id="ccList" oninput="updateAll()">Yth. GM UIP3B KALIMANTAN, SRM TRANSMISI UIP3B KALIMANTAN</textarea>
-        </div>
+      <div class="legend-item">
+        <b>3. Waktu Event:</b> Waktu saat kejadian tercatat di relay. Mendukung format detik (<code>HH:MM:SS</code>), milidetik (<code>HH:MM:SS.mmm</code>), atau ketik cepat angka polos tanpa titik dua (<code>HHMMSS</code> / <code>HHMMSSmmm</code>).
+      </div>
+      <div class="legend-item">
+        <b>4. Jam Foto Relay &amp; Aktual:</b> Jam yang tampil pada layar relay saat difoto dibandingkan dengan jam referensi aktual saat pengambilan foto untuk menghitung koreksi selisih waktu.
+      </div>
+      <div class="legend-item">
+        <b>5. Jendela PMT (ms):</b> Isi durasi buka mekanik PMT dalam milidetik pada bay yang trip. Sistem otomatis menampilkan blok zona buka PMT dan titik waktu <i>CB Open</i>.
+      </div>
+      <div class="legend-item">
+        <b>6. Catatan Grafik, Zoom &amp; Geser Kotak:</b> Tambahkan catatan singkat bila diperlukan. Setelah menekan <b>Create Gambar Visual</b>, gunakan tombol <b>Zoom</b> dan geser kotak keterangan agar tata letak rapi sebelum mengunduh PNG.
       </div>
     </div>
-
-    <!-- 2. DATA PENGHANTAR & INDIKASI RELAY -->
-    <div class="card">
-      <div class="card-title">
-        <span>2. Penghantar & Indikasi Relay (Multi-Line)</span>
-        <button type="button" class="btn btn-primary" onclick="addLine()">+ Tambah Line</button>
-      </div>
-      <div id="linesContainer"></div>
-    </div>
-
-    <!-- 3. CUACA, PENYEBAB & PENORMALAN -->
-    <div class="card">
-      <div class="card-title">3. Cuaca, Analisa Penyebab & Penormalan</div>
-
-      <div class="form-group">
-        <label>Cuaca di Lokasi Gangguan (satu baris per lokasi)</label>
-        <textarea id="weatherInfo" oninput="updateAll()">Cuaca di GI Bengkayang hujan
-Cuaca di GI Singkawang mendung</textarea>
-      </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Sifat & Dugaan Penyebab</label>
-          <select id="causePreset" onchange="applyCausePreset()">
-            <option value="petir">Petir (Low Impedance)</option>
-            <option value="pohon">Pohon / Vegetasi (High Impedance)</option>
-            <option value="layang">Layang-layang / Benda Asing</option>
-            <option value="isolator">Flashover Isolator / Komponen</option>
-            <option value="investigasi">Masih Dalam Investigasi</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Perkiraan Titik Gangguan (km & Tower)</label>
-          <input type="text" id="faultPoint" placeholder="cth: 54.15 km dari GI Singkawang (sekitar T.160)" oninput="updateAll()" />
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Data Petir Vaisala (Kosongkan jika tidak ada)</label>
-          <input type="text" id="vaisalaInfo" placeholder="cth: sekitar T.160 dengan magnitude -56kA" oninput="updateAll()" />
-        </div>
-        <div class="form-group">
-          <label>Dampak Gangguan</label>
-          <input type="text" id="impactInfo" value="-" oninput="updateAll()" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Uraian Penyebab Gangguan (Otomatis / Bisa Diedit Manual)</label>
-        <textarea id="causeText" rows="4" oninput="updateAll()"></textarea>
-      </div>
-
-      <div class="form-group">
-        <label>Jam Release / Penormalan</label>
-        <textarea id="normalInfo" rows="2" oninput="updateAll()">PMT sisi Singkawang dan Bengkayang berhasil AR Sukses</textarea>
-      </div>
-    </div>
-
-    <!-- 4. TINDAK LANJUT & DATA PENDUKUNG -->
-    <div class="card">
-      <div class="card-title">4. Tindak Lanjut & Data Pendukung</div>
-      <div class="form-group">
-        <label>Tindak Lanjut (satu poin per baris)</label>
-        <textarea id="followUpText" rows="3" oninput="updateAll()">Investigasi penyebab gangguan
-Mendownload rekaman gangguan (Relay, LDS, TWS)
-Melakukan penelusuran lokasi gangguan</textarea>
-      </div>
-
-      <label style="margin-top: 10px;">Status Data Pendukung:</label>
-      <div class="support-row">
-        <span>Data rekaman Relay</span>
-        <select id="supRelay" onchange="updateAll()">
-          <option value="✅">✅ Sudah Ada</option>
-          <option value="⏳">⏳ Proses</option>
-          <option value="❌">❌ Tidak Ada</option>
-        </select>
-      </div>
-      <div class="support-row">
-        <span>Data rekaman TWS</span>
-        <select id="supTws" onchange="updateAll()">
-          <option value="✅">✅ Sudah Ada</option>
-          <option value="⏳">⏳ Proses</option>
-          <option value="❌">❌ Tidak Ada</option>
-        </select>
-      </div>
-      <div class="support-row">
-        <span>Data rekaman LDS</span>
-        <select id="supLds" onchange="updateAll()">
-          <option value="✅">✅ Sudah Ada</option>
-          <option value="⏳">⏳ Proses</option>
-          <option value="❌">❌ Tidak Ada</option>
-        </select>
-      </div>
-      <div class="support-row" style="border-bottom:none;">
-        <span>Penelusuran perkiraan lokasi gangguan</span>
-        <select id="supPatrol" onchange="updateAll()">
-          <option value="⏳">⏳ Proses</option>
-          <option value="✅">✅ Selesai</option>
-          <option value="❌">❌ Belum</option>
-        </select>
-      </div>
+    <div class="legend-colors" id="legendFooter">
+      <span><i class="dot" style="background-color:#2563eb;"></i><b>Biru (Pickup):</b> Awal gangguan / start proteksi</span>
+      <span><i class="dot" style="background-color:#16a34a;"></i><b>Hijau (Trip Utama):</b> Perintah trip bay utama</span>
+      <span><i class="dot" style="background-color:#dc2626;"></i><b>Merah (Trip Susulan):</b> Perintah trip bay lain / susulan</span>
+      <span><i class="dot" style="background-color:#334155;"></i><b>Abu Gelap (CB Open):</b> PMT terbuka penuh</span>
+      <span><i class="dot" style="background-color:#fca5a5; border-radius:2px;"></i><b>Arsiran Merah Muda:</b> Jendela waktu buka mekanik PMT (ms)</span>
     </div>
   </div>
 
-  <!-- KOLOM KANAN: LIVE PREVIEW WHATSAPP -->
-  <div class="preview-sticky">
-    <div class="card">
-      <div class="card-title">
-        <span>📱 Pratinjau Pesan WhatsApp</span>
-        <span style="font-size:0.75rem; color:var(--muted); font-weight:500;">Update Otomatis</span>
-      </div>
-      <div class="preview-box">
-        <div class="wa-bubble" id="previewOutput"></div>
-      </div>
-      <div class="action-bar">
-        <button type="button" class="btn btn-success" onclick="copyReport()">📋 Salin Laporan</button>
-        <button type="button" class="btn btn-primary" onclick="shareWhatsApp()">🚀 Kirim ke WhatsApp</button>
-      </div>
+  <!-- Toolbar Utama -->
+  <div class="toolbar">
+    <button type="button" class="btn-add" id="btnTambah">+ Tambah Relay / Bay</button>
+    <button type="button" class="btn-create" id="btnCreate">Create Gambar Visual</button>
+    <button type="button" class="btn-copy" id="btnCopyTable">Copy Tabel (Word / Excel)</button>
+    <button type="button" class="btn-csv" id="btnCsv">Download CSV</button>
+    <button type="button" class="btn-json" id="btnExportJson">Simpan Kasus (.json)</button>
+    <label class="file-btn btn-json" style="margin:0;">
+      Muat Kasus (.json)
+      <input type="file" id="inpImportJson" accept=".json" style="display:none;">
+    </label>
+    <button type="button" class="btn-clear" id="btnReset">Kosongkan Tabel</button>
+  </div>
+
+  <!-- Pengaturan Judul & Toleransi -->
+  <div class="meta-bar">
+    <div class="ctrl">
+      <label for="judulGrafik"><b>Judul Grafik:</b></label>
+      <input type="text" id="judulGrafik" value="Rekonstruksi Kronologi Urutan Kerja Proteksi" style="width:280px;">
+    </div>
+    <div class="ctrl">
+      <label for="subJudulGrafik"><b>Sub-Judul (Lokasi / Tanggal / Unit):</b></label>
+      <input type="text" id="subJudulGrafik" placeholder="Masukkan lokasi gardu induk, tanggal, atau unit" style="width:300px;">
+    </div>
+    <div class="ctrl">
+      <label for="toleransi"><b>Toleransi (dtk):</b></label>
+      <input type="number" id="toleransi" value="2" min="0" step="0.1" style="width:60px;">
     </div>
   </div>
-</div>
 
-<div class="toast" id="toast">Laporan berhasil disalin ke clipboard!</div>
+  <!-- Tabel Input & Kalkulasi -->
+  <div class="table-wrap">
+    <table id="tabelAnalisa">
+      <thead>
+        <tr>
+          <th>ACUAN<br>t = 0</th>
+          <th>RELAY / BAY</th>
+          <th>INDIKASI</th>
+          <th>KATEGORI PLOT</th>
+          <th>WAKTU EVENT</th>
+          <th>JAM FOTO RELAY</th>
+          <th>JAM FOTO AKTUAL</th>
+          <th>JENDELA<br>PMT (ms)</th>
+          <th>SELISIH WAKTU</th>
+          <th>KETEPATAN WAKTU</th>
+          <th>CATATAN GRAFIK</th>
+          <th>STATUS SINKRON</th>
+          <th>AKSI</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
 
-<script>
-  const PRESET_LINES = [
-    { name: "Singkawang - Bengkayang 1", giA: "GI Singkawang", giB: "GI Bengkayang", km: 69.3 },
-    { name: "Singkawang - Bengkayang 2", giA: "GI Singkawang", giB: "GI Bengkayang", km: 69.3 },
-    { name: "Singkawang - Sambas 1", giA: "GI Singkawang", giB: "GI Sambas", km: 64.5 },
-    { name: "Singkawang - Sambas 2", giA: "GI Singkawang", giB: "GI Sambas", km: 64.5 },
-    { name: "Singkawang - Senggiring 1", giA: "GI Singkawang", giB: "GI Senggiring", km: 72.0 },
-    { name: "Singkawang - Senggiring 2", giA: "GI Singkawang", giB: "GI Senggiring", km: 72.0 },
-    { name: "Bengkayang - Mambong 1", giA: "GI Bengkayang", giB: "GI Mambong", km: 52.8 },
-    { name: "Bengkayang - Mambong 2", giA: "GI Bengkayang", giB: "GI Mambong", km: 52.8 },
-    { name: "Custom (Ketik Manual)", giA: "GI Sisi A", giB: "GI Sisi B", km: 0 }
-  ];
+  <div id="placeholderBox" class="placeholder">
+    Lengkapi data pada tabel di atas lalu tekan tombol <b style="color:#ea580c;">Create Gambar Visual</b> untuk menampilkan diagram kronologi waktu.
+  </div>
 
-  const SINGLE_PHASES = ["RN", "SN", "TN"];
+  <!-- Area Visualisasi -->
+  <div id="chartCard" class="chart-card">
+    <div class="chart-head">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <strong style="color:#0f3d5e; font-size:15px;">Visualisasi Kronologi Proteksi</strong>
+        <div class="zoom-controls">
+          <button type="button" class="btn-zoom" id="btnZoomOut">Zoom -</button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button type="button" class="btn-zoom" id="btnZoomIn">Zoom +</button>
+          <button type="button" class="btn-zoom-reset" id="btnZoomReset">Reset Zoom</button>
+          <button type="button" class="btn-zoom-reset" id="btnResetPos">Reset Posisi Kotak</button>
+        </div>
+        <span class="drag-hint">Geser kotak keterangan agar tidak bertumpuk</span>
+      </div>
+      <button type="button" class="btn-png" id="btnPng">Download Gambar (PNG)</button>
+    </div>
 
-  let lines = [];
+    <!-- Bar Ukur Selisih Koordinasi -->
+    <div class="grading-bar">
+      <b style="color:#0f3d5e;">Ukur Selisih Koordinasi (&Delta;t):</b>
+      <span>Dari:</span>
+      <select id="selGradFrom">
+        <option value="">-- Tidak ditampilkan --</option>
+      </select>
+      <span>Ke:</span>
+      <select id="selGradTo">
+        <option value="">-- Pilih event kedua --</option>
+      </select>
+      <span id="gradingInfo" style="font-weight:700; color:#b45309;"></span>
+    </div>
 
-  function init() {
-    const saved = localStorage.getItem("pln_gangguan_draft_v1");
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        restoreState(data);
-        return;
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    const today = new Date().toISOString().split("T")[0];
-    document.getElementById("faultDate").value = today;
-    addLine("Singkawang - Bengkayang 1");
-    applyCausePreset();
-    updateAll();
-  }
+    <div class="svg-scroll-wrap" id="svgScrollWrap">
+      <svg id="timelineSvg" width="1160" height="600" viewBox="0 0 1160 600" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
 
-  function getArLogicText(phase, arOutcome) {
-    const isSinglePhase = SINGLE_PHASES.includes(phase);
-    const poleText = isSinglePhase ? "1 fasa" : "3 fasa";
-    if (arOutcome === "sukses") {
-      return `berhasil reclose ${poleText} pada kedua sisi`;
-    } else if (arOutcome === "gagal") {
-      return `reclose ${poleText} gagal (lockout)`;
-    } else {
-      return `trip tanpa AR (lockout)`;
-    }
-  }
+  <script>
+    const STORAGE_KEY = "proteksi_timeline_clean_v1";
+    let manualAcuanIndex = null;
+    let zoomLevel = 1.0;
 
-  function addLine(presetName = "Singkawang - Bengkayang 1") {
-    const preset = PRESET_LINES.find(p => p.name === presetName) || PRESET_LINES[0];
-    lines.push({
-      id: Date.now() + Math.random(),
-      lineName: preset.name === "Custom (Ketik Manual)" ? "" : preset.name,
-      relayType: "Line Differential",
-      phase: "SN",
-      clearingTime: "60",
-      arOutcome: "sukses",
-      giA: preset.giA,
-      indA: "Diff trip",
-      locA: "",
-      rA: "", sA: "", tA: "", gA: "",
-      giB: preset.giB,
-      indB: "Diff trip",
-      locB: "",
-      rB: "", sB: "", tB: "", gB: ""
+    // Toggle Legend
+    document.getElementById("btnToggleLegend").addEventListener("click", function () {
+      const body = document.getElementById("legendBody");
+      const footer = document.getElementById("legendFooter");
+      const isHidden = body.style.display === "none";
+
+      body.style.display = isHidden ? "grid" : "none";
+      footer.style.display = isHidden ? "flex" : "none";
+      this.textContent = isHidden ? "Sembunyikan Panduan / Legend" : "Tampilkan Panduan / Legend";
     });
-    renderLines();
-    updateAll();
-  }
 
-  function removeLine(id) {
-    if (lines.length <= 1) {
-      showToast("Minimal harus ada 1 penghantar.");
-      return;
-    }
-    lines = lines.filter(l => l.id !== id);
-    renderLines();
-    updateAll();
-  }
+    // Pemformatan input waktu otomatis tanpa titik dua
+    function autoFormatWaktuInput(val) {
+      const clean = val.trim().replace(",", ".");
+      if (!clean || clean.includes(":")) return clean;
 
-  function handlePresetSelect(id, val) {
-    const line = lines.find(l => l.id === id);
-    if (!line) return;
-    const preset = PRESET_LINES.find(p => p.name === val);
-    if (preset && val !== "Custom (Ketik Manual)") {
-      line.lineName = preset.name;
-      line.giA = preset.giA;
-      line.giB = preset.giB;
-    }
-    renderLines();
-    updateAll();
-  }
-
-  function updateLineField(id, field, value) {
-    const line = lines.find(l => l.id === id);
-    if (!line) return;
-    line[field] = value;
-    if (field === "phase" || field === "arOutcome") {
-      const badgeEl = document.getElementById(`ar-badge-${id}`);
-      if (badgeEl) {
-        badgeEl.textContent = "Otomatis: " + getArLogicText(line.phase, line.arOutcome);
+      const digits = clean.replace(/\D/g, "");
+      if (digits.length === 6) {
+        return `${digits.slice(0, 2)}:${digits.slice(2, 4)}:${digits.slice(4, 6)}`;
       }
+      if (digits.length === 9) {
+        return `${digits.slice(0, 2)}:${digits.slice(2, 4)}:${digits.slice(4, 6)}.${digits.slice(6, 9)}`;
+      }
+      if (digits.length === 4) {
+        return `${digits.slice(0, 2)}:${digits.slice(2, 4)}:00`;
+      }
+      return clean;
     }
-    updateAll();
-  }
 
-  function renderLines() {
-    const container = document.getElementById("linesContainer");
-    container.innerHTML = "";
+    function keDetik(str) {
+      if (!str || !str.trim()) return null;
+      const parts = str.trim().replace(",", ".").split(":");
+      if (parts.length < 2) return null;
 
-    lines.forEach((line, idx) => {
-      const presetOptions = PRESET_LINES.map(p =>
-        `<option value="${p.name}" ${p.name === line.lineName ? "selected" : ""}>${p.name}</option>`
-      ).join("");
+      const jam = parseInt(parts[0], 10) || 0;
+      const menit = parseInt(parts[1], 10) || 0;
+      const detik = parseFloat(parts[2]) || 0;
+      return jam * 3600 + menit * 60 + detik;
+    }
 
-      const phases = ["RN", "SN", "TN", "RS", "ST", "TR", "RSN", "STN", "TRN", "RST", "RSTN"];
-      const phaseOptions = phases.map(ph =>
-        `<option value="${ph}" ${ph === line.phase ? "selected" : ""}>${ph}</option>`
-      ).join("");
+    function keFormatJam(sec, minus = false, msOn = false) {
+      if (sec === null || isNaN(sec)) return "-";
 
-      const card = document.createElement("div");
-      card.className = "line-box";
-      card.innerHTML = `
-        <div class="line-header">
-          <span class="line-badge">Penghantar #${idx + 1}</span>
-          ${lines.length > 1 ? `<button type="button" class="btn btn-danger" onclick="removeLine(${line.id})">Hapus</button>` : ""}
-        </div>
+      let sign = "";
+      if (minus && sec < -0.0001) {
+        sign = "-";
+        sec = Math.abs(sec);
+      } else if (!minus) {
+        sec = ((sec % 86400) + 86400) % 86400;
+      }
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Pilih Preset Penghantar</label>
-            <select onchange="handlePresetSelect(${line.id}, this.value)">
-              ${presetOptions}
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Nama Penghantar (Bisa Diedit)</label>
-            <input type="text" value="${escapeHtml(line.lineName)}" placeholder="cth: Singkawang - Bengkayang 1" oninput="updateLineField(${line.id}, 'lineName', this.value)" />
-          </div>
-        </div>
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const sRem = sec % 60;
+      const s = String(Math.floor(sRem)).padStart(2, "0");
+      const ms = Math.round((sRem - Math.floor(sRem)) * 1000);
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Fasa Gangguan</label>
-            <select onchange="updateLineField(${line.id}, 'phase', this.value)">
-              ${phaseOptions}
-            </select>
-            <div class="status-pill" id="ar-badge-${line.id}">Otomatis: ${getArLogicText(line.phase, line.arOutcome)}</div>
-          </div>
-          <div class="form-group">
-            <label>Status Auto Reclose (AR) & Clearing Time</label>
-            <div class="grid-2">
-              <select onchange="updateLineField(${line.id}, 'arOutcome', this.value)">
-                <option value="sukses" ${line.arOutcome === "sukses" ? "selected" : ""}>AR Sukses</option>
-                <option value="gagal" ${line.arOutcome === "gagal" ? "selected" : ""}>AR Gagal</option>
-                <option value="no_ar" ${line.arOutcome === "no_ar" ? "selected" : ""}>Tanpa AR</option>
-              </select>
-              <input type="text" value="${escapeHtml(line.clearingTime)}" placeholder="ms (cth: 60)" oninput="updateLineField(${line.id}, 'clearingTime', this.value)" />
-            </div>
-          </div>
-        </div>
+      if (msOn || ms > 0) {
+        return `${sign}${h}:${m}:${s}.${String(ms).padStart(3, "0")}`;
+      }
+      return `${sign}${h}:${m}:${s}`;
+    }
 
-        <div class="form-group">
-          <label>Sumber Data Rekaman</label>
-          <input type="text" value="${escapeHtml(line.relayType)}" placeholder="cth: Line Differential" oninput="updateLineField(${line.id}, 'relayType', this.value)" />
-        </div>
+    function esc(str) {
+      return (str || "").replace(/[<>&'"]/g, function (c) {
+        return {
+          "<": "&lt;",
+          ">": "&gt;",
+          "&": "&amp;",
+          "'": "&apos;",
+          '"': "&quot;"
+        }[c];
+      });
+    }
 
-        <!-- SISI GI A -->
-        <div class="gi-subcard">
-          <h4>📍 Indikasi Sisi 1 (${escapeHtml(line.giA)})</h4>
-          <div class="grid-2">
-            <div class="form-group">
-              <label>Nama GI Sisi 1</label>
-              <input type="text" value="${escapeHtml(line.giA)}" oninput="updateLineField(${line.id}, 'giA', this.value)" />
-            </div>
-            <div class="form-group">
-              <label>Jenis Trip & Lokasi (km)</label>
-              <div class="grid-2">
-                <input type="text" value="${escapeHtml(line.indA)}" placeholder="Diff trip" oninput="updateLineField(${line.id}, 'indA', this.value)" />
-                <input type="text" value="${escapeHtml(line.locA)}" placeholder="km (44.45)" oninput="updateLineField(${line.id}, 'locA', this.value)" />
-              </div>
-            </div>
-          </div>
-          <div class="grid-4">
-            <div><label>Arus R (A)</label><input type="text" value="${escapeHtml(line.rA)}" placeholder="90" oninput="updateLineField(${line.id}, 'rA', this.value)" /></div>
-            <div><label>Arus S (A)</label><input type="text" value="${escapeHtml(line.sA)}" placeholder="1330" oninput="updateLineField(${line.id}, 'sA', this.value)" /></div>
-            <div><label>Arus T (A)</label><input type="text" value="${escapeHtml(line.tA)}" placeholder="308" oninput="updateLineField(${line.id}, 'tA', this.value)" /></div>
-            <div><label>Arus G (A)</label><input type="text" value="${escapeHtml(line.gA)}" placeholder="991" oninput="updateLineField(${line.id}, 'gA', this.value)" /></div>
-          </div>
-        </div>
+    function tambahBaris(data = null) {
+      const tbody = document.getElementById("tbody");
+      const tr = document.createElement("tr");
 
-        <!-- SISI GI B -->
-        <div class="gi-subcard">
-          <h4>📍 Indikasi Sisi 2 (${escapeHtml(line.giB)})</h4>
-          <div class="grid-2">
-            <div class="form-group">
-              <label>Nama GI Sisi 2</label>
-              <input type="text" value="${escapeHtml(line.giB)}" oninput="updateLineField(${line.id}, 'giB', this.value)" />
-            </div>
-            <div class="form-group">
-              <label>Jenis Trip & Lokasi (km)</label>
-              <div class="grid-2">
-                <input type="text" value="${escapeHtml(line.indB)}" placeholder="Diff trip" oninput="updateLineField(${line.id}, 'indB', this.value)" />
-                <input type="text" value="${escapeHtml(line.locB)}" placeholder="km (24.89)" oninput="updateLineField(${line.id}, 'locB', this.value)" />
-              </div>
-            </div>
-          </div>
-          <div class="grid-4">
-            <div><label>Arus R (A)</label><input type="text" value="${escapeHtml(line.rB)}" placeholder="105" oninput="updateLineField(${line.id}, 'rB', this.value)" /></div>
-            <div><label>Arus S (A)</label><input type="text" value="${escapeHtml(line.sB)}" placeholder="3132" oninput="updateLineField(${line.id}, 'sB', this.value)" /></div>
-            <div><label>Arus T (A)</label><input type="text" value="${escapeHtml(line.tB)}" placeholder="402" oninput="updateLineField(${line.id}, 'tB', this.value)" /></div>
-            <div><label>Arus G (A)</label><input type="text" value="${escapeHtml(line.gB)}" placeholder="3568" oninput="updateLineField(${line.id}, 'gB', this.value)" /></div>
-          </div>
-        </div>
+      tr.innerHTML = `
+        <td><input type="radio" name="acuanRadio" class="rad-acuan" title="Jadikan acuan t = 0"></td>
+        <td><input type="text" class="inp-text f-relay" placeholder="Nama Bay" value="${esc(data?.relay || "")}"></td>
+        <td><input type="text" class="inp-text f-ind" placeholder="Indikasi" value="${esc(data?.indikasi || "")}"></td>
+        <td>
+          <select class="f-jenis">
+            <option value="PICKUP">PICKUP (Biru)</option>
+            <option value="TRIP_UTAMA">TRIP UTAMA (Hijau)</option>
+            <option value="TRIP_LAIN">TRIP SUSULAN (Merah)</option>
+            <option value="CB_OPEN">CB OPEN (Abu Gelap)</option>
+            <option value="NIHIL">ABAIKAN DI GRAFIK</option>
+          </select>
+        </td>
+        <td><input type="text" class="inp-time f-ev" placeholder="HH:MM:SS.mmm" value="${esc(data?.event || "")}"></td>
+        <td><input type="text" class="inp-time f-rel" placeholder="HH:MM:SS" value="${esc(data?.relayJam || "")}"></td>
+        <td><input type="text" class="inp-time f-akt" placeholder="HH:MM:SS" value="${esc(data?.aktualJam || "")}"></td>
+        <td><input type="number" class="inp-ms f-pmt" placeholder="ms" min="0" value="${esc(data?.pmtMs || "")}"></td>
+        <td class="selisih mono">-</td>
+        <td class="ketepatan col-hi">-</td>
+        <td><input type="text" class="inp-ket f-cat" placeholder="Catatan grafik" value="${esc(data?.catatan || "")}"></td>
+        <td class="keterangan">-</td>
+        <td><button type="button" class="btn-del">X</button></td>
       `;
-      container.appendChild(card);
-    });
-  }
 
-  function applyCausePreset() {
-    const preset = document.getElementById("causePreset").value;
-    const faultPoint = document.getElementById("faultPoint").value.trim();
-    const vaisala = document.getElementById("vaisalaInfo").value.trim();
-
-    let p1 = "";
-    if (preset === "petir") {
-      p1 = "Berdasarkan rekaman relay, gangguan bersifat low impedance, penyebab gangguan diduga akibat petir.";
-    } else if (preset === "pohon") {
-      p1 = "Berdasarkan rekaman relay, gangguan bersifat high impedance, penyebab gangguan diduga akibat sentuhan pohon/vegetasi di sekitar ROW.";
-    } else if (preset === "layang") {
-      p1 = "Berdasarkan analisa rekaman relay dan informasi lapangan, penyebab gangguan diduga akibat benang/layang-layang yang menyentuh konduktor.";
-    } else if (preset === "isolator") {
-      p1 = "Berdasarkan rekaman relay, penyebab gangguan diduga akibat flashover pada isolator/peralatan transmisi.";
-    } else {
-      p1 = "Penyebab pasti gangguan masih dalam tahap investigasi dan penelusuran tim lapangan.";
-    }
-
-    let p2 = "";
-    if (faultPoint) {
-      p2 += `Perkiraan titik gangguan berdasarkan rekaman relay berjarak ${faultPoint}.`;
-    }
-    if (vaisala) {
-      p2 += (p2 ? " " : "") + `Berdasarkan rekaman Vaisala terdapat sambaran petir pada jam terjadi gangguan ${vaisala}.`;
-    }
-
-    document.getElementById("causeText").value = p2 ? `${p1}\n\n${p2}` : p1;
-    updateAll();
-  }
-
-  function formatIndoDate(dateStr) {
-    if (!dateStr) return "-";
-    const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    const [y, m, d] = dateStr.split("-").map(Number);
-    const dt = new Date(y, m - 1, d);
-    return `${days[dt.getDay()]}, ${d} ${months[m - 1]} ${y}`;
-  }
-
-  function buildReportText() {
-    const recipients = document.getElementById("recipients").value.trim();
-    const reportStatus = document.getElementById("reportStatus").value;
-    const dateFormatted = formatIndoDate(document.getElementById("faultDate").value);
-    const timeFormatted = document.getElementById("faultTime").value || "--:--";
-    const ultg = document.getElementById("ultgName").value.trim();
-
-    const linePins = lines.map(l => `📌 Line ${l.lineName || "-"}`).join("\n");
-
-    // Kronologi ringkas
-    const kronologiLines = lines.map(l => `Line ${l.lineName} fasa ${l.phase}`).join(" dan ");
-    const allGiSet = new Set();
-    lines.forEach(l => {
-      if (l.giA) allGiSet.add(`sisi ${l.giA}`);
-      if (l.giB) allGiSet.add(`sisi ${l.giB}`);
-    });
-    const giListText = Array.from(allGiSet).join(" dan ");
-    const statusAction = reportStatus.includes("SUKSES")
-      ? `dan PMT berhasil AR ${giListText}`
-      : reportStatus.includes("GAGAL")
-      ? `dan PMT mengalami AR Gagal (Lockout) ${giListText}`
-      : `dan PMT trip ${giListText}`;
-
-    const kronologi = `Telah terjadi gangguan transmisi ${kronologiLines} pada pukul ${timeFormatted} WIB ${statusAction}`;
-
-    // Urutan kejadian
-    const relaySource = lines[0]?.relayType || "Line Differential";
-    const urutanBlocks = lines.map(l => {
-      const arDesc = getArLogicText(l.phase, l.arOutcome);
-      return `Line ${l.lineName}\nGangguan terjadi di phase ${l.phase} dengan clearing time selama +/- ${l.clearingTime || "-"} ms dan ${arDesc}.`;
-    }).join("\n\n");
-
-    // Cuaca
-    const weatherLines = document.getElementById("weatherInfo").value
-      .split("\n")
-      .map(w => w.trim())
-      .filter(Boolean)
-      .map(w => `\t- ${w}`)
-      .join("\n");
-
-    // Indikasi per line
-    const indikasiBlocks = lines.map(l => {
-      const locAStr = l.locA ? `, Lokasi ${l.locA} km` : "";
-      const locBStr = l.locB ? `, Lokasi ${l.locB} km` : "";
-      return `INDIKASI GANGGUAN ${l.lineName}
-Indikasi ${l.giA}: 
-- ${l.indA || "Diff trip"} fasa ${l.phase}${locAStr}
-- Arus gangguan : R = ${l.rA || "-"} A, S = ${l.sA || "-"} A, T = ${l.tA || "-"} A, G = ${l.gA || "-"} A
-
-Indikasi ${l.giB} : 
-- ${l.indB || "Diff trip"} fasa ${l.phase}${locBStr}
-- Arus gangguan : R = ${l.rB || "-"} A, S = ${l.sB || "-"} A, T = ${l.tB || "-"} A, G = ${l.gB || "-"} A`;
-    }).join("\n\n");
-
-    const causeText = document.getElementById("causeText").value.trim() || "-";
-    const normalInfo = document.getElementById("normalInfo").value
-      .split("\n")
-      .map(n => n.trim())
-      .filter(Boolean)
-      .map(n => `- ${n}`)
-      .join("\n") || "-";
-
-    const impactInfo = document.getElementById("impactInfo").value.trim() || "-";
-
-    const followUps = document.getElementById("followUpText").value
-      .split("\n")
-      .map(f => f.trim())
-      .filter(Boolean)
-      .map(f => `- ${f}`)
-      .join("\n");
-
-    const supRelay = document.getElementById("supRelay").value;
-    const supTws = document.getElementById("supTws").value;
-    const supLds = document.getElementById("supLds").value;
-    const supPatrol = document.getElementById("supPatrol").value;
-    const ccList = document.getElementById("ccList").value.trim();
-
-    return `Yth. ${recipients}
- 
-Mohon izin menyampaikan:
-${reportStatus} 
-🕗 ${dateFormatted} / ${timeFormatted} WIB 
-📌 UIP3B KALIMANTAN
-📌 UPT Pontianak
-📌 ${ultg}
-${linePins}
-
-KRONOLOGI GANGGUAN
-${kronologi}
-
-URUTAN KEJADIAN
-- Dari Data Rekaman Relay ${relaySource} : 
-${urutanBlocks}
-
-CUACA DI LOKASI GANGGUAN
-${weatherLines || "-"}
-
-${indikasiBlocks}
-
-
-PENYEBAB GANGGUAN
-${causeText}
-
-JAM RELEASE PENORMALAN
-${normalInfo}
-
-DAMPAK GANGGUAN
-${impactInfo}
-
-TINDAK LANJUT : 
-${followUps}
-
-DATA PENDUKUNG LAPORAN GANGGUAN
-- Data rekaman Relay ${supRelay}
-- Data rekaman TWS ${supTws}
-- Data rekaman LDS ${supLds}
-- Penelusuran perkiraan lokasi gangguan ${supPatrol}
-
-Demikian dilaporkan, mohon maaf atas kejadian ini. Terima kasih 🙏
-
-Tembusan:
-${ccList}`;
-  }
-
-  function updateAll() {
-    const text = buildReportText();
-    document.getElementById("previewOutput").textContent = text;
-    saveState();
-  }
-
-  function saveState() {
-    const state = {
-      reportStatus: document.getElementById("reportStatus").value,
-      ultgName: document.getElementById("ultgName").value,
-      faultDate: document.getElementById("faultDate").value,
-      faultTime: document.getElementById("faultTime").value,
-      recipients: document.getElementById("recipients").value,
-      ccList: document.getElementById("ccList").value,
-      weatherInfo: document.getElementById("weatherInfo").value,
-      causePreset: document.getElementById("causePreset").value,
-      faultPoint: document.getElementById("faultPoint").value,
-      vaisalaInfo: document.getElementById("vaisalaInfo").value,
-      impactInfo: document.getElementById("impactInfo").value,
-      causeText: document.getElementById("causeText").value,
-      normalInfo: document.getElementById("normalInfo").value,
-      followUpText: document.getElementById("followUpText").value,
-      supRelay: document.getElementById("supRelay").value,
-      supTws: document.getElementById("supTws").value,
-      supLds: document.getElementById("supLds").value,
-      supPatrol: document.getElementById("supPatrol").value,
-      lines
-    };
-    localStorage.setItem("pln_gangguan_draft_v1", JSON.stringify(state));
-  }
-
-  function restoreState(s) {
-    document.getElementById("reportStatus").value = s.reportStatus || "AR SUKSES";
-    document.getElementById("ultgName").value = s.ultgName || "ULTG Singkawang";
-    document.getElementById("faultDate").value = s.faultDate || "";
-    document.getElementById("faultTime").value = s.faultTime || "";
-    document.getElementById("recipients").value = s.recipients || "";
-    document.getElementById("ccList").value = s.ccList || "";
-    document.getElementById("weatherInfo").value = s.weatherInfo || "";
-    document.getElementById("causePreset").value = s.causePreset || "petir";
-    document.getElementById("faultPoint").value = s.faultPoint || "";
-    document.getElementById("vaisalaInfo").value = s.vaisalaInfo || "";
-    document.getElementById("impactInfo").value = s.impactInfo || "-";
-    document.getElementById("causeText").value = s.causeText || "";
-    document.getElementById("normalInfo").value = s.normalInfo || "";
-    document.getElementById("followUpText").value = s.followUpText || "";
-    document.getElementById("supRelay").value = s.supRelay || "✅";
-    document.getElementById("supTws").value = s.supTws || "✅";
-    document.getElementById("supLds").value = s.supLds || "✅";
-    document.getElementById("supPatrol").value = s.supPatrol || "⏳";
-    lines = Array.isArray(s.lines) && s.lines.length ? s.lines : [];
-    if (!lines.length) addLine();
-    renderLines();
-    updateAll();
-  }
-
-  function loadExample() {
-    lines = [
-      {
-        id: 1,
-        lineName: "Singkawang - Bengkayang 1",
-        relayType: "Line Differential",
-        phase: "SN",
-        clearingTime: "60",
-        arOutcome: "sukses",
-        giA: "GI Singkawang",
-        indA: "Diff trip",
-        locA: "44.45",
-        rA: "90", sA: "1330", tA: "308", gA: "991",
-        giB: "GI Bengkayang",
-        indB: "Diff trip",
-        locB: "24.89",
-        rB: "105", sB: "3132", tB: "402", gB: "3568"
-      },
-      {
-        id: 2,
-        lineName: "Singkawang - Bengkayang 2",
-        relayType: "Line Differential",
-        phase: "STN",
-        clearingTime: "60",
-        arOutcome: "sukses",
-        giA: "GI Singkawang",
-        indA: "Diff trip",
-        locA: "54.15",
-        rA: "86", sA: "1405", tA: "1798", gA: "1032",
-        giB: "GI Bengkayang",
-        indB: "Diff trip",
-        locB: "15.19",
-        rB: "100", sB: "3591", tB: "5625", gB: "3254"
+      if (data?.jenis) {
+        tr.querySelector(".f-jenis").value = data.jenis;
       }
-    ];
 
-    document.getElementById("reportStatus").value = "AR SUKSES";
-    document.getElementById("faultDate").value = "2026-11-08";
-    document.getElementById("faultTime").value = "15:03";
-    document.getElementById("weatherInfo").value = "Cuaca di GI Bengkayang hujan\nCuaca di GI Singkawang mendung";
-    document.getElementById("causePreset").value = "petir";
-    document.getElementById("faultPoint").value = "54.15 km dari GI Singkawang";
-    document.getElementById("vaisalaInfo").value = "sekitar T.160 dengan magnitude -56kA";
-    document.getElementById("normalInfo").value = "PMT sisi Singkawang dan Bengkayang berhasil AR Sukses";
-    document.getElementById("impactInfo").value = "-";
-    document.getElementById("supRelay").value = "✅";
-    document.getElementById("supTws").value = "✅";
-    document.getElementById("supLds").value = "✅";
-    document.getElementById("supPatrol").value = "⏳";
+      tr.querySelector(".rad-acuan").addEventListener("change", function () {
+        manualAcuanIndex = Array.from(tbody.children).indexOf(tr);
+        hitungTabel();
+      });
 
-    applyCausePreset();
-    renderLines();
-    updateAll();
-    showToast("Contoh data gangguan ganda berhasil dimuat!");
-  }
+      tr.querySelector(".f-ind").addEventListener("input", function (e) {
+        const val = e.target.value.toUpperCase();
+        const sel = tr.querySelector(".f-jenis");
 
-  function resetForm() {
-    localStorage.removeItem("pln_gangguan_draft_v1");
-    lines = [];
-    const today = new Date().toISOString().split("T")[0];
-    document.getElementById("faultDate").value = today;
-    document.getElementById("faultPoint").value = "";
-    document.getElementById("vaisalaInfo").value = "";
-    addLine("Singkawang - Bengkayang 1");
-    applyCausePreset();
-    updateAll();
-    showToast("Formulir berhasil di-reset.");
-  }
+        if (val.includes("OPEN") || val.includes("CB")) {
+          sel.value = "CB_OPEN";
+        } else if (val.includes("TRIP")) {
+          sel.value = "TRIP_UTAMA";
+        } else if (val.includes("PICKUP") || val.includes("START")) {
+          sel.value = "PICKUP";
+        } else if (val.includes("NIHIL")) {
+          sel.value = "NIHIL";
+        }
+        hitungTabel();
+      });
 
-  function copyReport() {
-    const text = document.getElementById("previewOutput").textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      showToast("✅ Laporan berhasil disalin! Siap ditempel di WhatsApp.");
-    }).catch(() => {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast("✅ Laporan berhasil disalin!");
+      tr.querySelectorAll(".inp-time").forEach(function (inp) {
+        inp.addEventListener("blur", function () {
+          inp.value = autoFormatWaktuInput(inp.value);
+          hitungTabel();
+        });
+      });
+
+      tr.querySelectorAll("input[type='text'], input[type='number'], select").forEach(function (el) {
+        el.addEventListener("input", hitungTabel);
+        el.addEventListener("change", hitungTabel);
+      });
+
+      tr.querySelector(".btn-del").addEventListener("click", function () {
+        tr.remove();
+        manualAcuanIndex = null;
+        hitungTabel();
+      });
+
+      tbody.appendChild(tr);
+      hitungTabel();
+    }
+
+    function simpanKeLocalStorage() {
+      const rows = Array.from(document.querySelectorAll("#tbody tr")).map(function (r) {
+        return {
+          relay: r.querySelector(".f-relay").value,
+          indikasi: r.querySelector(".f-ind").value,
+          jenis: r.querySelector(".f-jenis").value,
+          event: r.querySelector(".f-ev").value,
+          relayJam: r.querySelector(".f-rel").value,
+          aktualJam: r.querySelector(".f-akt").value,
+          pmtMs: r.querySelector(".f-pmt").value,
+          catatan: r.querySelector(".f-cat").value
+        };
+      });
+
+      const payload = {
+        judul: document.getElementById("judulGrafik").value,
+        subJudul: document.getElementById("subJudulGrafik").value,
+        toleransi: document.getElementById("toleransi").value,
+        manualAcuanIndex: manualAcuanIndex,
+        rows: rows
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        document.getElementById("saveStatus").textContent = "Tersimpan Otomatis";
+      } catch (e) {}
+    }
+
+    function muatDariObjek(payload) {
+      if (!payload || !Array.isArray(payload.rows)) return false;
+
+      document.getElementById("judulGrafik").value = payload.judul || "Rekonstruksi Kronologi Urutan Kerja Proteksi";
+      document.getElementById("subJudulGrafik").value = payload.subJudul || "";
+      document.getElementById("toleransi").value = payload.toleransi || "2";
+      manualAcuanIndex = payload.manualAcuanIndex ?? null;
+      document.getElementById("tbody").innerHTML = "";
+
+      if (payload.rows.length === 0) {
+        for (let i = 0; i < 4; i++) tambahBaris();
+      } else {
+        payload.rows.forEach(function (r) {
+          tambahBaris(r);
+        });
+      }
+
+      hitungTabel();
+      return true;
+    }
+
+    function resetTabel() {
+      if (!confirm("Kosongkan seluruh isi tabel saat ini?")) return;
+
+      manualAcuanIndex = null;
+      zoomLevel = 1.0;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("tbody").innerHTML = "";
+      document.getElementById("chartCard").style.display = "none";
+      document.getElementById("placeholderBox").style.display = "block";
+
+      for (let i = 0; i < 4; i++) {
+        tambahBaris();
+      }
+    }
+
+    function hitungTabel() {
+      const rows = Array.from(document.querySelectorAll("#tbody tr"));
+      const tol = parseFloat(document.getElementById("toleransi").value) || 0;
+      const valid = [];
+
+      rows.forEach(function (row, idx) {
+        const relay = row.querySelector(".f-relay").value.trim();
+        const indikasi = row.querySelector(".f-ind").value.trim();
+        const jenis = row.querySelector(".f-jenis").value;
+        const evRaw = row.querySelector(".f-ev").value;
+        const relRaw = row.querySelector(".f-rel").value;
+        const aktRaw = row.querySelector(".f-akt").value;
+        const pmtMs = parseFloat(row.querySelector(".f-pmt").value);
+        const catatan = row.querySelector(".f-cat").value.trim();
+
+        const adaMs = (evRaw + relRaw + aktRaw).includes(".") || (evRaw + relRaw + aktRaw).includes(",");
+        const evSec = keDetik(evRaw);
+        const relSec = keDetik(relRaw);
+        const aktSec = keDetik(aktRaw);
+
+        const tdSel = row.querySelector(".selisih");
+        const tdKep = row.querySelector(".ketepatan");
+        const tdKet = row.querySelector(".keterangan");
+
+        if (relSec !== null && aktSec !== null) {
+          const diff = aktSec - relSec;
+          tdSel.textContent = keFormatJam(diff, true, adaMs);
+
+          if (evSec !== null) {
+            const tepat = ((evSec + diff) % 86400 + 86400) % 86400;
+            const tepatStr = keFormatJam(tepat, false, adaMs || (!isNaN(pmtMs) && pmtMs > 0));
+            tdKep.textContent = tepatStr;
+
+            valid.push({
+              rowIdx: idx,
+              radio: row.querySelector(".rad-acuan"),
+              tdKet: tdKet,
+              relay: relay || `Bay ${idx + 1}`,
+              indikasi: indikasi || "-",
+              jenis: jenis,
+              tepat: tepat,
+              waktuStr: tepatStr,
+              pmtMs: (!isNaN(pmtMs) && pmtMs > 0) ? pmtMs : null,
+              catatan: catatan
+            });
+          } else {
+            tdKep.textContent = "-";
+            tdKet.textContent = "NIHIL";
+          }
+        } else {
+          tdSel.textContent = "-";
+          tdKep.textContent = "-";
+          tdKet.textContent = "-";
+        }
+      });
+
+      simpanKeLocalStorage();
+      if (valid.length === 0) return { events: [], pmtWindows: [] };
+
+      let acuan = manualAcuanIndex !== null ? valid.find(d => d.rowIdx === manualAcuanIndex) : null;
+      if (!acuan) {
+        let maxCnt = -1;
+        valid.forEach(function (c) {
+          const cnt = valid.filter(function (o) {
+            let d = Math.abs(o.tepat - c.tepat);
+            if (d > 43200) d = 86400 - d;
+            return d <= tol;
+          }).length;
+
+          if (cnt > maxCnt) {
+            maxCnt = cnt;
+            acuan = c;
+          }
+        });
+      }
+
+      rows.forEach(function (r) {
+        r.querySelector(".rad-acuan").checked = false;
+      });
+      if (acuan) acuan.radio.checked = true;
+
+      const events = [];
+      const pmtWindows = [];
+
+      valid.forEach(function (it) {
+        let rel = it.tepat - acuan.tepat;
+        if (rel < -43200) rel += 86400;
+        if (rel > 43200) rel -= 86400;
+        it.t = rel;
+
+        if (Math.abs(rel) < 0.0005) {
+          it.tdKet.innerHTML = `<span class="b-ref">ACUAN (t = 0)</span>`;
+        } else if (Math.abs(rel) <= tol) {
+          const sign = rel >= 0 ? "+" : "";
+          it.tdKet.innerHTML = `<span class="b-ok">SESUAI (${sign}${rel.toFixed(3)} dtk)</span>`;
+        } else {
+          const sign = rel >= 0 ? "+" : "";
+          it.tdKet.innerHTML = `<span class="b-diff">SELISIH ${sign}${rel.toFixed(3)} dtk</span>`;
+        }
+
+        if (it.jenis !== "NIHIL") {
+          events.push({
+            relay: it.relay,
+            indikasi: it.indikasi,
+            jenis: it.jenis,
+            waktuStr: it.waktuStr,
+            t: it.t,
+            catatan: it.catatan
+          });
+
+          if (it.pmtMs !== null) {
+            const dur = it.pmtMs / 1000;
+            const openSec = ((it.tepat + dur) % 86400 + 86400) % 86400;
+
+            pmtWindows.push({
+              relay: it.relay,
+              startT: it.t,
+              endT: it.t + dur,
+              ms: it.pmtMs
+            });
+
+            const hasManual = valid.some(
+              d => d.jenis === "CB_OPEN" && d.relay.toLowerCase() === it.relay.toLowerCase()
+            );
+
+            if (!hasManual) {
+              events.push({
+                relay: `PMT ${it.relay}`,
+                indikasi: "CB OPENED",
+                jenis: "CB_OPEN",
+                waktuStr: keFormatJam(openSec, false, true),
+                t: it.t + dur,
+                catatan: `PMT ${it.relay} Terbuka (${it.pmtMs} ms)`
+              });
+            }
+          }
+        }
+      });
+
+      return { events: events, pmtWindows: pmtWindows };
+    }
+
+    function bungkusTeks(txt, max = 38) {
+      if (!txt) return [];
+      const words = txt.split(" ");
+      const lines = [];
+      let cur = "";
+
+      words.forEach(function (w) {
+        if ((cur + " " + w).trim().length <= max) {
+          cur = (cur + " " + w).trim();
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      });
+
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function perbaruiDropdownGrading(grouped) {
+      const sFrom = document.getElementById("selGradFrom");
+      const sTo = document.getElementById("selGradTo");
+      const prevFrom = sFrom.value;
+      const prevTo = sTo.value;
+
+      sFrom.innerHTML = `<option value="">-- Tidak ditampilkan --</option>`;
+      sTo.innerHTML = `<option value="">-- Pilih event kedua --</option>`;
+
+      grouped.forEach(function (g, idx) {
+        const label = `[t=${g.t.toFixed(3)}s] ${g.items.map(i => `${i.relay} ${i.indikasi}`).join(", ")}`;
+        sFrom.innerHTML += `<option value="${idx}">${esc(label)}</option>`;
+        sTo.innerHTML += `<option value="${idx}">${esc(label)}</option>`;
+      });
+
+      if (prevFrom !== "" && grouped[prevFrom]) sFrom.value = prevFrom;
+      if (prevTo !== "" && grouped[prevTo]) sTo.value = prevTo;
+    }
+
+    function renderGrafik(autoScroll = false, preserveDropdown = false) {
+      const res = hitungTabel();
+      if (res.events.length === 0) {
+        alert("Isi minimal 1 baris data lengkap terlebih dahulu.");
+        return;
+      }
+
+      document.getElementById("placeholderBox").style.display = "none";
+      const card = document.getElementById("chartCard");
+      card.style.display = "block";
+      document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
+
+      const svg = document.getElementById("timelineSvg");
+      const judul = document.getElementById("judulGrafik").value || "Rekonstruksi Kronologi Urutan Kerja Proteksi";
+      const subJudul = document.getElementById("subJudulGrafik").value.trim();
+
+      const W = Math.round(1160 * zoomLevel);
+      const H = 600;
+      const mL = 130;
+      const mR = 130;
+      const axisY = 305;
+
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+      const grouped = [];
+      res.events.forEach(function (ev) {
+        const ex = grouped.find(g => Math.abs(g.t - ev.t) < 0.0005 && g.jenis === ev.jenis);
+        if (ex) {
+          ex.items.push(ev);
+          if (ev.catatan && !ex.cats.includes(ev.catatan)) {
+            ex.cats.push(ev.catatan);
+          }
+        } else {
+          grouped.push({
+            t: ev.t,
+            jenis: ev.jenis,
+            waktuStr: ev.waktuStr,
+            cats: ev.catatan ? [ev.catatan] : [],
+            items: [ev]
+          });
+        }
+      });
+
+      grouped.sort((a, b) => a.t - b.t || a.jenis.localeCompare(b.jenis));
+      if (!preserveDropdown) perbaruiDropdownGrading(grouped);
+
+      let minT = Math.min(0, ...grouped.map(g => g.t));
+      let maxT = Math.max(0.2, ...grouped.map(g => g.t), ...res.pmtWindows.map(w => w.endT));
+      minT = minT < 0 ? Math.floor(minT * 2) / 2 : 0;
+      maxT = Math.ceil((maxT + 0.05) * 2) / 2;
+      if (maxT - minT < 0.5) maxT = minT + 0.5;
+
+      const toX = t => mL + ((t - minT) / (maxT - minT)) * (W - mL - mR);
+
+      let html = `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+      html += `<text x="${W / 2}" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">${esc(judul)}</text>`;
+
+      if (subJudul) {
+        html += `<text x="${W / 2}" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">${esc(subJudul)}</text>`;
+      }
+
+      const span = maxT - minT;
+      let baseStep = span <= 1 ? 0.2 : (span <= 3 ? 0.5 : Math.ceil(span / 8));
+      if (zoomLevel >= 2 && baseStep >= 0.5) baseStep /= 2;
+      if (zoomLevel >= 4 && baseStep >= 0.2) baseStep /= 2;
+
+      for (let t = minT; t <= maxT + 0.0001; t += baseStep) {
+        const x = toX(t);
+        const z = Math.abs(t) < 0.0001;
+        const dec = baseStep < 0.1 ? 2 : 1;
+
+        html += `
+          <line x1="${x}" y1="64" x2="${x}" y2="535" stroke="${z ? "#94a3b8" : "#e2e8f0"}" stroke-dasharray="${z ? "4,2" : "3,3"}"/>
+          <text x="${x}" y="556" text-anchor="middle" font-size="12" font-weight="${z ? "700" : "400"}" fill="#475569">${t.toFixed(dec)}</text>
+        `;
+      }
+
+      html += `
+        <line x1="${mL - 30}" y1="535" x2="${W - mR + 30}" y2="535" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="${W / 2}" y="582" text-anchor="middle" font-size="12.5" fill="#475569">Waktu Relatif Sejak Acuan Gangguan / Pickup (Detik)</text>
+      `;
+
+      // Jendela Buka PMT semua bay
+      res.pmtWindows.forEach(function (w, i) {
+        const x1 = toX(w.startT);
+        const x2 = Math.max(toX(w.endT), x1 + 8);
+        const mid = (x1 + x2) / 2;
+        const offY = i % 2 === 0 ? -68 : 74;
+
+        html += `
+          <rect x="${x1 - 2}" y="${axisY - 48}" width="${(x2 - x1) + 4}" height="96" fill="#fee2e2" opacity="0.6" stroke="#fca5a5" rx="3"/>
+          <text x="${mid}" y="${axisY + offY}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">Jendela PMT ${esc(w.relay)}</text>
+          <text x="${mid}" y="${axisY + offY + 13}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b91c1c">(${w.ms} ms)</text>
+        `;
+      });
+
+      // Panah Ukur Selisih Koordinasi
+      const idxFrom = document.getElementById("selGradFrom").value;
+      const idxTo = document.getElementById("selGradTo").value;
+      const gradInfo = document.getElementById("gradingInfo");
+      gradInfo.textContent = "";
+
+      if (idxFrom !== "" && idxTo !== "" && grouped[idxFrom] && grouped[idxTo] && idxFrom !== idxTo) {
+        const g1 = grouped[idxFrom];
+        const g2 = grouped[idxTo];
+        const x1 = toX(g1.t);
+        const x2 = toX(g2.t);
+        const mid = (x1 + x2) / 2;
+        const dtMs = Math.round((g2.t - g1.t) * 1000);
+        const dtLabel = `Δt Koordinasi = ${dtMs >= 0 ? "+" : ""}${dtMs} ms (${(g2.t - g1.t).toFixed(3)} s)`;
+
+        gradInfo.textContent = dtLabel;
+        const barY = axisY - 26;
+
+        html += `
+          <line x1="${x1}" y1="${barY}" x2="${x2}" y2="${barY}" stroke="#d97706" stroke-width="2.2"/>
+          <line x1="${x1}" y1="${barY - 6}" x2="${x1}" y2="${axisY}" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2,2"/>
+          <line x1="${x2}" y1="${barY - 6}" x2="${x2}" y2="${axisY}" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2,2"/>
+          <rect x="${mid - 95}" y="${barY - 19}" width="190" height="16" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+          <text x="${mid}" y="${barY - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">${esc(dtLabel)}</text>
+        `;
+      }
+
+      // Garis Sumbu Utama
+      html += `<line x1="${mL - 30}" y1="${axisY}" x2="${W - mR + 30}" y2="${axisY}" stroke="#94a3b8" stroke-width="2.5"/>`;
+
+      const stMap = {
+        PICKUP: { c: "#2563eb", bg: "#eff6ff", bd: "#3b82f6" },
+        TRIP_UTAMA: { c: "#16a34a", bg: "#f0fdf4", bd: "#22c55e" },
+        TRIP_LAIN: { c: "#dc2626", bg: "#fef2f2", bd: "#ef4444" },
+        CB_OPEN: { c: "#334155", bg: "#f8fafc", bd: "#475569" }
+      };
+
+      const topSlots = [];
+      const botSlots = [];
+
+      grouped.forEach(function (g, idx) {
+        const cx = toX(g.t);
+        const st = stMap[g.jenis] || stMap.PICKUP;
+        const head = `t = ${g.t.toFixed(3).replace(".", ",")} s (${g.waktuStr.replace(".", ",")} WIB)`;
+        const bayTxt = g.jenis === "PICKUP"
+          ? "Pickup: " + g.items.map(i => `${i.relay} (${i.indikasi})`).join(", ")
+          : g.items.map(i => `${i.relay} — ${i.indikasi}`).join(", ");
+
+        const l1 = bungkusTeks(bayTxt, 38);
+        const l2 = g.cats.length ? bungkusTeks(g.cats.join(" | "), 40) : [];
+        const bW = 265;
+        const bH = 18 + (1 + l1.length + l2.length) * 16;
+
+        let bX = Math.max(14, Math.min(W - 14 - bW, cx - bW / 2));
+        const clashTop = topSlots.some(s => !(bX + bW + 10 < s.x || bX > s.x + s.w + 10));
+        const clashBot = botSlots.some(s => !(bX + bW + 10 < s.x || bX > s.x + s.w + 10));
+
+        let isTop = idx % 2 === 0;
+        if (isTop && clashTop && !clashBot) isTop = false;
+        else if (!isTop && clashBot && !clashTop) isTop = true;
+
+        let bY;
+        if (isTop) {
+          bY = Math.max(64, axisY - 98 - bH);
+          if (clashTop) bY = Math.max(60, bY - 82);
+          topSlots.push({ x: bX, w: bW });
+        } else {
+          bY = Math.min(525 - bH, axisY + 98);
+          if (clashBot) bY = Math.min(530 - bH, bY + 82);
+          botSlots.push({ x: bX, w: bW });
+        }
+
+        const midX = bX + bW / 2;
+        const anchorY = bY < axisY ? (bY + bH) : bY;
+
+        html += `<line id="line-${idx}" x1="${cx}" y1="${axisY}" x2="${midX}" y2="${anchorY}" stroke="${st.bd}" stroke-width="1.6" stroke-dasharray="5,4"/>`;
+        html += `<g class="draggable-box" data-idx="${idx}" data-cx="${cx}" data-cy="${axisY}" data-bx="${bX}" data-by="${bY}" data-bw="${bW}" data-bh="${bH}">`;
+        html += `<rect x="${bX}" y="${bY}" width="${bW}" height="${bH}" rx="6" fill="${st.bg}" stroke="${st.bd}" stroke-width="1.5"/>`;
+        html += `<text x="${midX}" y="${bY + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${st.c}">${esc(head)}</text>`;
+
+        let curY = bY + 34;
+        l1.forEach(function (ln) {
+          html += `<text x="${midX}" y="${curY}" text-anchor="middle" font-size="11.2" font-weight="600" fill="#1e293b">${esc(ln)}</text>`;
+          curY += 16;
+        });
+
+        l2.forEach(function (ln) {
+          html += `<text x="${midX}" y="${curY}" text-anchor="middle" font-size="10.8" fill="${st.c}">${esc(ln)}</text>`;
+          curY += 16;
+        });
+
+        html += `</g>`;
+      });
+
+      grouped.forEach(function (g) {
+        const st = stMap[g.jenis] || stMap.PICKUP;
+        html += `<circle cx="${toX(g.t)}" cy="${axisY}" r="3.8" fill="${st.c}" stroke="#ffffff" stroke-width="1"/>`;
+      });
+
+      svg.innerHTML = html;
+      aktifkanDragKotak(svg);
+
+      const scrollWrap = document.getElementById("svgScrollWrap");
+      if (zoomLevel > 1) {
+        const zeroX = toX(0);
+        scrollWrap.scrollLeft = Math.max(0, zeroX - scrollWrap.clientWidth * 0.65);
+      }
+      if (autoScroll) card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function aktifkanDragKotak(svg) {
+      let selected = null;
+      let startMouse = { x: 0, y: 0 };
+      const currentOffset = { dx: 0, dy: 0 };
+
+      function getSvgPoint(evt) {
+        const pt = svg.createSVGPoint();
+        pt.x = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        pt.y = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      }
+
+      function onDown(evt) {
+        const grp = evt.target.closest(".draggable-box");
+        if (!grp) return;
+
+        evt.preventDefault();
+        selected = grp;
+        startMouse = getSvgPoint(evt);
+        currentOffset.dx = parseFloat(selected.getAttribute("data-dx")) || 0;
+        currentOffset.dy = parseFloat(selected.getAttribute("data-dy")) || 0;
+      }
+
+      function onMove(evt) {
+        if (!selected) return;
+        evt.preventDefault();
+
+        const cur = getSvgPoint(evt);
+        const dx = currentOffset.dx + (cur.x - startMouse.x);
+        const dy = currentOffset.dy + (cur.y - startMouse.y);
+
+        selected.setAttribute("transform", `translate(${dx}, ${dy})`);
+        selected.setAttribute("data-dx", dx);
+        selected.setAttribute("data-dy", dy);
+
+        const idx = selected.getAttribute("data-idx");
+        const bx = parseFloat(selected.getAttribute("data-bx")) + dx;
+        const by = parseFloat(selected.getAttribute("data-by")) + dy;
+        const bw = parseFloat(selected.getAttribute("data-bw"));
+        const bh = parseFloat(selected.getAttribute("data-bh"));
+        const cy = parseFloat(selected.getAttribute("data-cy"));
+
+        const line = document.getElementById(`line-${idx}`);
+        if (line) {
+          line.setAttribute("x2", bx + bw / 2);
+          line.setAttribute("y2", (by + bh / 2) < cy ? (by + bh) : by);
+        }
+      }
+
+      function onUp() {
+        selected = null;
+      }
+
+      svg.onmousedown = onDown;
+      svg.onmousemove = onMove;
+      window.onmouseup = onUp;
+
+      svg.ontouchstart = onDown;
+      svg.ontouchmove = onMove;
+      window.ontouchend = onUp;
+    }
+
+    // Event Listener Tombol & Kontrol
+    document.getElementById("btnTambah").addEventListener("click", () => tambahBaris());
+    document.getElementById("btnCreate").addEventListener("click", () => renderGrafik(true, false));
+    document.getElementById("btnReset").addEventListener("click", resetTabel);
+    document.getElementById("toleransi").addEventListener("input", hitungTabel);
+    document.getElementById("judulGrafik").addEventListener("input", simpanKeLocalStorage);
+    document.getElementById("subJudulGrafik").addEventListener("input", simpanKeLocalStorage);
+
+    document.getElementById("selGradFrom").addEventListener("change", () => renderGrafik(false, true));
+    document.getElementById("selGradTo").addEventListener("change", () => renderGrafik(false, true));
+
+    document.getElementById("btnZoomIn").addEventListener("click", function () {
+      zoomLevel = Math.min(8.0, +(zoomLevel + 0.5).toFixed(1));
+      renderGrafik(false, true);
     });
-  }
 
-  function shareWhatsApp() {
-    const text = document.getElementById("previewOutput").textContent;
-    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank");
-  }
+    document.getElementById("btnZoomOut").addEventListener("click", function () {
+      zoomLevel = Math.max(0.5, +(zoomLevel - 0.5).toFixed(1));
+      renderGrafik(false, true);
+    });
 
-  function showToast(msg) {
-    const toast = document.getElementById("toast");
-    toast.textContent = msg;
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2600);
-  }
+    document.getElementById("btnZoomReset").addEventListener("click", function () {
+      zoomLevel = 1.0;
+      renderGrafik(false, true);
+    });
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+    document.getElementById("btnResetPos").addEventListener("click", function () {
+      renderGrafik(false, true);
+    });
 
-  init();
-</script>
+    document.getElementById("svgScrollWrap").addEventListener("wheel", function (e) {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        zoomLevel = e.deltaY < 0
+          ? Math.min(8.0, +(zoomLevel + 0.5).toFixed(1))
+          : Math.max(0.5, +(zoomLevel - 0.5).toFixed(1));
+        renderGrafik(false, true);
+      }
+    }, { passive: false });
 
+    // Copy Tabel Siap Paste ke Word / Excel
+    document.getElementById("btnCopyTable").addEventListener("click", function () {
+      const rows = Array.from(document.querySelectorAll("#tbody tr"));
+      let htmlTable = `
+        <table border="1" style="border-collapse:collapse;font-family:Calibri,sans-serif;font-size:11pt;">
+          <tr style="background:#0f3d5e;color:#ffffff;font-weight:bold;">
+            <th>RELAY / BAY</th>
+            <th>INDIKASI</th>
+            <th>WAKTU EVENT</th>
+            <th>JAM FOTO RELAY</th>
+            <th>JAM FOTO AKTUAL</th>
+            <th>SELISIH WAKTU</th>
+            <th>KETEPATAN WAKTU</th>
+            <th>STATUS SINKRON</th>
+          </tr>
+      `;
+      const tsvLines = [
+        "RELAY / BAY\tINDIKASI\tWAKTU EVENT\tJAM FOTO RELAY\tJAM FOTO AKTUAL\tSELISIH WAKTU\tKETEPATAN WAKTU\tSTATUS SINKRON"
+      ];
+
+      rows.forEach(function (r) {
+        const cols = [
+          r.querySelector(".f-relay").value || "-",
+          r.querySelector(".f-ind").value || "-",
+          r.querySelector(".f-ev").value || "-",
+          r.querySelector(".f-rel").value || "-",
+          r.querySelector(".f-akt").value || "-",
+          r.querySelector(".selisih").innerText,
+          r.querySelector(".ketepatan").innerText,
+          r.querySelector(".keterangan").innerText
+        ];
+        htmlTable += `<tr>${cols.map(c => `<td style="padding:4px 8px;">${esc(c)}</td>`).join("")}</tr>`;
+        tsvLines.push(cols.join("\t"));
+      });
+      htmlTable += `</table>`;
+
+      const blobHtml = new Blob([htmlTable], { type: "text/html" });
+      const blobText = new Blob([tsvLines.join("\n")], { type: "text/plain" });
+
+      navigator.clipboard.write([new ClipboardItem({ "text/html": blobHtml, "text/plain": blobText })])
+        .then(() => alert("Tabel hasil analisa berhasil disalin. Silakan Paste (Ctrl+V) di Word atau Excel."))
+        .catch(() => {
+          navigator.clipboard.writeText(tsvLines.join("\n"));
+          alert("Tabel disalin sebagai teks tab-delimited (siap Paste di Excel).");
+        });
+    });
+
+    // Export CSV
+    document.getElementById("btnCsv").addEventListener("click", function () {
+      const csv = [
+        '"RELAY / BAY","INDIKASI","WAKTU EVENT","JAM FOTO RELAY","JAM FOTO AKTUAL","JENDELA PMT (ms)","SELISIH WAKTU","KETEPATAN WAKTU","CATATAN","STATUS SINKRON"'
+      ];
+
+      document.querySelectorAll("#tbody tr").forEach(function (r) {
+        const vals = [
+          r.querySelector(".f-relay").value,
+          r.querySelector(".f-ind").value,
+          r.querySelector(".f-ev").value,
+          r.querySelector(".f-rel").value,
+          r.querySelector(".f-akt").value,
+          r.querySelector(".f-pmt").value,
+          r.querySelector(".selisih").innerText,
+          r.querySelector(".ketepatan").innerText,
+          r.querySelector(".f-cat").value,
+          r.querySelector(".keterangan").innerText
+        ].map(v => `"${(v || "").replace(/"/g, '""')}"`);
+
+        csv.push(vals.join(","));
+      });
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv.join("\n")], { type: "text/csv" }));
+      a.download = "Analisa_Kronologi_Waktu.csv";
+      a.click();
+    });
+
+    // Simpan & Muat Kasus JSON
+    document.getElementById("btnExportJson").addEventListener("click", function () {
+      simpanKeLocalStorage();
+      const raw = localStorage.getItem(STORAGE_KEY) || "{}";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+      const namaFile = (document.getElementById("subJudulGrafik").value || "Kasus_Gangguan").replace(/[^a-zA-Z0-9_-]/g, "_");
+      a.download = `${namaFile}.json`;
+      a.click();
+    });
+
+    document.getElementById("inpImportJson").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (muatDariObjek(parsed)) {
+            alert("Data kasus berhasil dimuat. Klik 'Create Gambar Visual' untuk menampilkan grafiknya.");
+          }
+        } catch (err) {
+          alert("File JSON tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Export PNG Resolusi Tinggi
+    document.getElementById("btnPng").addEventListener("click", function () {
+      const svg = document.getElementById("timelineSvg");
+      const w = parseInt(svg.getAttribute("width"), 10) || 1160;
+      const h = parseInt(svg.getAttribute("height"), 10) || 600;
+      const svgStr = new XMLSerializer().serializeToString(svg);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w * 2;
+      canvas.height = h * 2;
+
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }));
+
+      img.onload = function () {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const a = document.createElement("a");
+        a.download = "Timeline_Kronologi_Proteksi.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      };
+      img.src = url;
+    });
+
+    // Inisialisasi Awal
+    (function init() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && muatDariObjek(JSON.parse(saved))) return;
+      } catch (e) {}
+
+      for (let i = 0; i < 4; i++) {
+        tambahBaris();
+      }
+    })();
+  </script>
 </body>
 </html>
